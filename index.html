@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#060605" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<script>
+  /* Paste your deployed backend URL here, e.g. "https://ryuk-api.up.railway.app". Empty = offline AI. */
+  window.RYUK_API_BASE = "https://ryuk-backend-production.up.railway.app";
+  /* Optional: if you set APP_SECRET on the backend, set the same value here. */
+  window.RYUK_APP_KEY = "";
+</script>
+<script>
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  }
+</script>
+<title>Ryuk — The Social Audit Network</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/iconfont/tabler-icons.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --display: 'Fraunces', Georgia, serif;
+  }
+  [data-theme="gold"] {
+    --bg:#060605; --surface:#0C0C0A; --surface2:#151410; --surface3:#211F18;
+    --glass:rgba(9,9,7,0.72); --border:rgba(212,175,55,0.11); --border2:rgba(212,175,55,0.26);
+    --hairline:rgba(255,250,232,0.055);
+    --text:#F6F1E4; --muted:#AEA47C; --hint:#7A7150;
+    --brand:#CBA53B; --brand-hi:#F0D27A; --accent:#E8C766; --on-brand:#1A1303;
+    --grad:linear-gradient(135deg,#7E6018 0%,#CBA53B 48%,#F0D27A 100%);
+    --grad-warm:linear-gradient(135deg,#A8841F 0%,#F0D27A 100%);
+    --brand-soft:rgba(212,175,55,0.12); --accent-soft:rgba(232,199,102,0.14);
+    --shadow-sm:0 1px 2px rgba(0,0,0,0.55);
+    --shadow:0 1px 0 var(--hairline) inset, 0 4px 14px rgba(0,0,0,0.45), 0 18px 40px rgba(0,0,0,0.38);
+    --shadow-lg:0 1px 0 var(--hairline) inset, 0 12px 48px rgba(0,0,0,0.6);
+    --shadow-brand:0 4px 22px rgba(203,165,59,0.26);
+  }
+  [data-theme="lavender"] {
+    --bg:#060508; --surface:#0D0B11; --surface2:#15121C; --surface3:#211C2C;
+    --glass:rgba(10,8,14,0.72); --border:rgba(167,139,250,0.12); --border2:rgba(167,139,250,0.28);
+    --hairline:rgba(238,234,255,0.06);
+    --text:#F1EEF9; --muted:#A79ACA; --hint:#6C6290;
+    --brand:#9D81F8; --brand-hi:#CBBDFE; --accent:#C4B5FD; --on-brand:#150F26;
+    --grad:linear-gradient(135deg,#5E40C8 0%,#9D81F8 50%,#CBBDFE 100%);
+    --grad-warm:linear-gradient(135deg,#7C5CE0 0%,#CBBDFE 100%);
+    --brand-soft:rgba(154,125,247,0.14); --accent-soft:rgba(196,181,253,0.16);
+    --shadow-sm:0 1px 2px rgba(0,0,0,0.55);
+    --shadow:0 1px 0 var(--hairline) inset, 0 4px 14px rgba(0,0,0,0.45), 0 18px 40px rgba(0,0,0,0.38);
+    --shadow-lg:0 1px 0 var(--hairline) inset, 0 12px 48px rgba(0,0,0,0.6);
+    --shadow-brand:0 4px 22px rgba(157,129,248,0.3);
+  }
+  body { font-family:var(--font); background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; transition:background 0.35s, color 0.35s; overscroll-behavior:none; }
+  #root { min-height:100vh; }
+  body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:60; opacity:0.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  ::-webkit-scrollbar { width:0; height:0; }
+  button { font-family:var(--font); cursor:pointer; border:none; background:none; color:inherit; -webkit-tap-highlight-color:transparent; }
+  input, textarea, select { font-family:var(--font); }
+  .press { transition:transform 0.12s cubic-bezier(.34,1.56,.64,1), background 0.18s, box-shadow 0.18s, border-color 0.18s; position:relative; overflow:hidden; }
+  .press:active { transform:scale(0.94); }
+  .press-soft { transition:transform 0.14s cubic-bezier(.34,1.56,.64,1), box-shadow 0.18s; position:relative; overflow:hidden; }
+  .press-soft:active { transform:scale(0.97); }
+  .ripple-ink { position:absolute; border-radius:50%; transform:scale(0); background:currentColor; opacity:0.18; pointer-events:none; animation:rippleGo 0.6s ease-out forwards; }
+  @keyframes rippleGo { to { transform:scale(2.6); opacity:0; } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+  @keyframes scaleIn { from { opacity:0; transform:scale(0.92); } to { opacity:1; transform:scale(1); } }
+  @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.45; transform:scale(0.9); } }
+  @keyframes ring { 0% { transform:scale(1); opacity:0.7; } 100% { transform:scale(1.9); opacity:0; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes dotBlink { 0%,80%,100% { opacity:0.25; transform:translateY(0); } 40% { opacity:1; transform:translateY(-3px); } }
+  @keyframes heartPop { 0% { transform:scale(1); } 35% { transform:scale(1.45); } 70% { transform:scale(0.85); } 100% { transform:scale(1); } }
+  @keyframes wave { 0%,100% { height:5px; } 50% { height:18px; } }
+  @keyframes toastIn { from { opacity:0; transform:translate(-50%,20px); } to { opacity:1; transform:translate(-50%,0); } }
+  @keyframes gradShift { 0%,100% { background-position:0% 50%; } 50% { background-position:100% 50%; } }
+  @keyframes overlayIn { from { opacity:0; } to { opacity:1; } }
+  .scr-enter { animation:fadeUp 0.34s cubic-bezier(.22,1,.36,1) both; }
+  .fade-up { animation:fadeUp 0.45s cubic-bezier(.22,1,.36,1) both; }
+  .fade-in { animation:fadeIn 0.3s ease-out both; }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background: radial-gradient(680px 440px at 50% -120px, var(--brand-soft), transparent 68%),
+                radial-gradient(560px 460px at 114% 110%, var(--accent-soft), transparent 70%),
+                radial-gradient(120% 80% at 50% 100%, rgba(0,0,0,0.45), transparent 60%); }
+  #root { position:relative; z-index:1; }
+  .shine-text { background:linear-gradient(110deg, var(--brand) 28%, var(--brand-hi) 45%, #FFFDF4 50%, var(--brand-hi) 55%, var(--brand) 72%); background-size:220% auto; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:shineMove 7s ease-in-out infinite; }
+  @keyframes shineMove { 0% { background-position:180% center; } 100% { background-position:-180% center; } }
+  .xact { position:relative; transition:transform 0.12s cubic-bezier(.34,1.56,.64,1), color 0.15s; -webkit-tap-highlight-color:transparent; }
+  .xact:active { transform:scale(0.86); }
+  .spark { position:absolute; left:50%; top:50%; width:4.5px; height:4.5px; border-radius:50%; background:var(--brand-hi); pointer-events:none; animation:sparkFly 0.62s ease-out forwards; }
+  @keyframes sparkFly { 0% { transform:translate(-50%,-50%) scale(1); opacity:1; } 100% { transform:translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0); opacity:0; } }
+  @keyframes heartBlast { 0% { transform:scale(0); opacity:0; } 25% { transform:scale(1.25); opacity:1; } 55% { transform:scale(1); opacity:1; } 100% { transform:scale(1.55); opacity:0; } }
+  @keyframes navPop { 0% { transform:scale(0.65); } 55% { transform:scale(1.18); } 100% { transform:scale(1); } }
+  @keyframes pillDown { from { opacity:0; transform:translate(-50%,-14px); } to { opacity:1; transform:translate(-50%,0); } }
+  @keyframes fabGlow { 0%,100% { box-shadow:var(--shadow-brand); } 50% { box-shadow:0 8px 30px color-mix(in srgb, var(--brand) 42%, transparent); } }
+  .live-glow { border-color: color-mix(in srgb, var(--brand) 45%, transparent) !important; animation: liveGlow 2.4s ease-in-out infinite; }
+  @keyframes liveGlow { 0%,100% { box-shadow:0 0 16px color-mix(in srgb, var(--brand) 13%, transparent); } 50% { box-shadow:0 0 30px color-mix(in srgb, var(--brand) 30%, transparent); } }
+  @keyframes fadeOutSplash { to { opacity:0; visibility:hidden; } }
+  @keyframes loadSlide { 0% { transform:translateX(-130%); } 100% { transform:translateX(330%); } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:0.001s !important; transition-duration:0.001s !important; } }
+</style>
+</head>
+<body data-theme="gold">
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useRef, useEffect, useCallback, useReducer, createContext, useContext } = React;
+/* ===================== PERSISTENCE (IndexedDB) ===================== */
+const DB_NAME="ryuk_v2", STORE="kv";
+function openDB() {
+  return new Promise((res,rej)=>{
+    try {
+      const r=indexedDB.open(DB_NAME,1);
+      r.onupgradeneeded=()=>{ r.result.createObjectStore(STORE); };
+      r.onsuccess=()=>res(r.result);
+      r.onerror=()=>rej(r.error);
+    } catch(e){ rej(e); }
+  });
+}
+async function dbGet(key) {
+  try { const db=await openDB(); return await new Promise((res)=>{ const tx=db.transaction(STORE,"readonly").objectStore(STORE).get(key); tx.onsuccess=()=>res(tx.result); tx.onerror=()=>res(undefined); }); }
+  catch(e){ return undefined; }
+}
+async function dbSet(key,val) {
+  try { const db=await openDB(); return await new Promise((res)=>{ const tx=db.transaction(STORE,"readwrite").objectStore(STORE).put(val,key); tx.onsuccess=()=>res(true); tx.onerror=()=>res(false); }); }
+  catch(e){ return false; }
+}
+/* ===================== HELPERS ===================== */
+function useRipple() {
+  return useCallback((e)=>{ const el=e.currentTarget,rect=el.getBoundingClientRect(),size=Math.max(rect.width,rect.height);
+    const ink=document.createElement("span"); ink.className="ripple-ink"; ink.style.width=ink.style.height=size+"px";
+    ink.style.left=(e.clientX-rect.left-size/2)+"px"; ink.style.top=(e.clientY-rect.top-size/2)+"px";
+    el.appendChild(ink); setTimeout(()=>ink.remove(),600); },[]);
+}
+const buzz=(ms=8)=>{ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };
+function sparkBurst(el){ for(let i=0;i<8;i++){ const s=document.createElement("span"); s.className="spark";
+  const a=(Math.PI*2*i)/8+Math.random()*0.6, d=17+Math.random()*15;
+  s.style.setProperty("--tx",Math.cos(a)*d+"px"); s.style.setProperty("--ty",Math.sin(a)*d+"px");
+  el.appendChild(s); setTimeout(()=>s.remove(),650); } }
+const Icon=({name,size=20,style={},className=""})=><i className=`ti ti-${name} ${className}` style={{fontSize:size,lineHeight:1,...style}} aria-hidden="true" />;
+const PALETTE={
+  green:{bg:"#E4F6EF",fg:"#0E7C5C",dbg:"rgba(20,168,120,0.20)",dfg:"#34D399"},
+  blue:{bg:"#E6F1FB",fg:"#185FA5",dbg:"rgba(55,138,221,0.20)",dfg:"#60A5FA"},
+  amber:{bg:"#FAEEDA",fg:"#854F0B",dbg:"rgba(234,159,39,0.20)",dfg:"#FBBF24"},
+  coral:{bg:"#FBEDE2",fg:"#993C1D",dbg:"rgba(224,123,57,0.22)",dfg:"#FB923C"},
+  purple:{bg:"#EEEDFE",fg:"#534AB7",dbg:"rgba(127,119,221,0.22)",dfg:"#A78BFA"},
+  pink:{bg:"#FBEAF0",fg:"#993556",dbg:"rgba(212,83,126,0.22)",dfg:"#F472B6"},
+};
+const isDark=()=>document.body.getAttribute("data-theme")==="dark";
+const COLORS=Object.keys(PALETTE);
+function Avatar({initials,color="green",size=40,ring=false}) {
+  const p=PALETTE[color]||PALETTE.green;
+  return <div style={{ width:size, height:size, borderRadius:"50%", background:"var(--brand-soft)", color:"var(--brand-hi)", display:"flex", alignItems:"center", justifyContent:"center", fontWeight:700, fontSize:size*0.36, flexShrink:0, boxShadow:ring?"0 0 0 2.5px var(--surface), 0 0 0 5px var(--brand)":"none" }}>{initials}</div>;
+}
+function Tag({label,color,solid}) {
+  const p=PALETTE[color]||PALETTE.green;
+  if(solid) return <span style={{ fontSize:10.5, fontWeight:700, letterSpacing:"0.04em", textTransform:"uppercase", padding:"3px 9px", borderRadius:6, background:"var(--brand)", color:"var(--on-brand)" }}>{label}</span>;
+  return <span style={{ fontSize:10.5, fontWeight:700, letterSpacing:"0.04em", textTransform:"uppercase", padding:"3px 9px", borderRadius:6, background:"var(--brand-soft)", color:"var(--brand-hi)" }}>{label}</span>;
+}
+const Verified=()=><Icon name="rosette-discount-check-filled" size={15} style={{color:"var(--brand-hi)",marginLeft:2}} />;
+/* ===================== TOAST ===================== */
+const ToastCtx=createContext(()=>{});
+function ToastHost({children}) {
+  const [toast,setToast]=useState(null);
+  const show=useCallback((msg,icon="check")=>{ setToast({msg,icon,id:Date.now()}); setTimeout(()=>setToast(null),2000); },[]);
+  return (<ToastCtx.Provider value={show}>{children}
+    {toast && <div key={toast.id} style={{ position:"fixed", bottom:88, left:"50%", zIndex:999, background:"var(--text)", color:"var(--bg)", padding:"11px 18px", borderRadius:30, fontSize:13.5, fontWeight:600, display:"flex", alignItems:"center", gap:9, boxShadow:"var(--shadow-lg)", animation:"toastIn 0.3s cubic-bezier(.22,1,.36,1)", maxWidth:"85%" }}>
+      <i className=`ti ti-${toast.icon}` style={{ fontSize:17, color:"var(--brand-hi)" }} />{toast.msg}</div>}
+  </ToastCtx.Provider>);
+}
+const useToast=()=>useContext(ToastCtx);
+/* ===================== GLOBAL STORE (reducer) ===================== */
+const ME={ id:"me", name:"You", initials:"YO", color:"green", role:"Social Compliance Auditor", org:"BuildBridge · Delhi", verified:true };
+const SEED_POSTS=[
+  {id:"p1",authorId:"u1",name:"Riya Kapoor",initials:"RK",color:"green",verified:true,role:"APSCA Lead Auditor",org:"SGS · Mumbai",time:Date.now()-2*36e5,tag:"SMETA",tagColor:"green",
+   body:"SMETA 6.1 rolled out tighter sub-requirements on chemical storage and PPE logs. I'm seeing facilities struggle most with the management systems pillar. What's your top recurring non-conformity this quarter?",
+   likes:248,liked:true,saved:true,reposts:12,comments:[{id:"c1",name:"Dev M.",initials:"DM",color:"blue",text:"Working hours records, every single time.",time:Date.now()-1*36e5}]},
+  {id:"p2",authorId:"u2",name:"Vivek Nair",initials:"VN",color:"amber",verified:false,role:"Compliance Manager",org:"Arvind Ltd · Pune",time:Date.now()-4*36e5,tag:"ISO 14001",tagColor:"amber",
+   body:"Quick poll for the EHS folks 👇",poll:{question:"Hardest gap to close before ISO 14001 certification?",options:[{label:"Environmental aspect register",votes:132},{label:"Legal compliance tracking",votes:45},{label:"Objectives & targets doc",votes:37}]},votedIdx:null,
+   likes:31,liked:false,saved:false,reposts:2,comments:[]},
+  {id:"p3",authorId:"u3",name:"Meera Thomas",initials:"MT",color:"coral",verified:true,role:"SLCP Verifier",org:"Independent · Bengaluru",time:Date.now()-9*36e5,tag:"SLCP",tagColor:"blue",
+   body:"Reminder: SLCP's Converged Assessment Framework is a data-collection tool, NOT a certification. Buyers keep asking suppliers for an 'SLCP certificate' that doesn't exist. Educating the supply chain is half our job.",
+   attachment:"CAF vs SMETA comparison chart",likes:187,liked:false,saved:false,reposts:28,comments:[]},
+  {id:"p4",authorId:"anon",name:"Anonymous",initials:"?",color:"purple",verified:false,anon:true,role:"Posted in",org:"Anonymous Compliance Group",time:Date.now()-11*36e5,tag:"Sensitive",tagColor:"pink",
+   body:"A buyer is pressuring us to pass an audit despite a clear unauthorized subcontracting finding. How do you handle integrity threats without losing the client? Keeping this anonymous.",
+   likes:142,liked:false,saved:true,reposts:4,comments:[]},
+];
+const SEED_PEOPLE=[
+  {id:"u1",name:"Riya Kapoor",initials:"RK",color:"green",role:"APSCA Lead Auditor",org:"SGS · Mumbai",verified:true,connected:false},
+  {id:"u2",name:"Vivek Nair",initials:"VN",color:"amber",role:"Compliance Manager",org:"Arvind Ltd · Pune",verified:false,connected:false},
+  {id:"u3",name:"Meera Thomas",initials:"MT",color:"coral",role:"SLCP Verifier",org:"Bengaluru",verified:true,connected:true},
+  {id:"u4",name:"Sanjay Rao",initials:"SR",color:"purple",role:"APSCA Trainer",org:"Independent",verified:true,connected:false},
+  {id:"u5",name:"Lena Fischer",initials:"LF",color:"blue",role:"BSCI Lead Auditor",org:"amfori · Berlin",verified:true,connected:false},
+];
+const SEED_SPACES=[
+  {id:"s1",live:true,title:"Decoding the New SMETA 6.1 Health & Safety Requirements",host:"Riya Kapoor",listeners:1240,tag:"SMETA",speakers:[{i:"RK",c:"green",n:"Riya K.",host:true,speaking:true},{i:"DM",c:"blue",n:"Dev M."},{i:"PS",c:"amber",n:"Priya S.",speaking:true}]},
+  {id:"s2",live:true,title:"APSCA Standards Discussion — Open Q&A #14",host:"Sanjay Rao",listeners:532,tag:"APSCA",speakers:[{i:"SR",c:"purple",n:"Sanjay R.",host:true,speaking:true},{i:"AK",c:"coral",n:"Anjali K."}]},
+  {id:"s3",live:false,scheduled:"Today · 6:00 PM",title:"CAP Workshop: Writing Corrective Actions That Close",host:"Ryuk",listeners:0,tag:"CAP",premium:true,reminded:false,speakers:[{i:"AS",c:"blue",n:"Official",host:true}]},
+  {id:"s4",live:false,scheduled:"Tomorrow · 11:00 AM",title:"Buyer Requirement Roundtable — BSCI & amfori 2025",host:"Lena Fischer",listeners:0,tag:"BSCI",reminded:false,speakers:[{i:"LF",c:"amber",n:"Lena F.",host:true}]},
+];
+const SEED_JOBS=[
+  {id:"j1",role:"SMETA Lead Auditor",org:"SGS",loc:"Gurugram \u00b7 Full-time",pay:"\u20b912\u201316 LPA",tag:"SMETA",applied:false},
+  {id:"j2",role:"SLCP Verifier (Freelance)",org:"Independent panel",loc:"Tiruppur \u00b7 Per assessment",pay:"\u20b918\u201325k / day",tag:"SLCP",applied:false},
+  {id:"j3",role:"Compliance Manager",org:"Shahi Exports",loc:"Bengaluru \u00b7 Full-time",pay:"\u20b914\u201318 LPA",tag:"BSCI",applied:false},
+  {id:"j4",role:"C-TPAT Security Auditor",org:"Bureau Veritas",loc:"Mumbai \u00b7 Contract",pay:"\u20b910\u201313 LPA",tag:"C-TPAT",applied:false},
+  {id:"j5",role:"ESG Reporting Analyst",org:"amfori partner",loc:"Remote \u00b7 Full-time",pay:"\u20b99\u201312 LPA",tag:"ESG",applied:false}];
+const SEED_NOTIFS=[
+  {id:"n1",icon:"user-check",text:"Meera Thomas accepted your connection request",time:Date.now()-32e5,read:false},
+  {id:"n2",icon:"broadcast",text:"Space starting today 6 PM \u2014 CAP Workshop: Writing Corrective Actions That Close",time:Date.now()-58e5,read:false},
+  {id:"n3",icon:"bolt",text:"Starter bonus credited \u2014 +140 XP. Post, connect and host Spaces to level up.",time:Date.now()-96e5,read:true}];
+const LEVELS=[
+  {name:"Trainee Auditor",min:0,icon:"plant"},
+  {name:"Junior Auditor",min:100,icon:"badge"},
+  {name:"Auditor",min:250,icon:"checklist"},
+  {name:"Senior Auditor",min:500,icon:"medal"},
+  {name:"Lead Auditor",min:900,icon:"award"},
+  {name:"Principal Auditor",min:1500,icon:"crown"},
+  {name:"Industry Expert",min:2500,icon:"trophy"}];
+const levelOf=xp=>{ let i=0; LEVELS.forEach((l,k)=>{ if(xp>=l.min) i=k; }); return i; };
+const BADGES=[
+  {id:"first_post",name:"First Post",icon:"pencil",test:s=>(s.posts||0)>=1},
+  {id:"conversationalist",name:"Conversationalist",icon:"messages",test:s=>(s.comments||0)>=3},
+  {id:"connector",name:"Connector",icon:"users-plus",test:s=>(s.connects||0)>=3},
+  {id:"space_host",name:"Space Host",icon:"broadcast",test:s=>(s.spaces||0)>=1},
+  {id:"decision_maker",name:"Decision Maker",icon:"chart-bar",test:s=>(s.votes||0)>=1},
+  {id:"job_hunter",name:"Job Hunter",icon:"briefcase",test:s=>(s.applies||0)>=1},
+  {id:"appreciator",name:"Appreciator",icon:"heart-handshake",test:s=>(s.likes||0)>=5},
+  {id:"on_fire",name:"On Fire",icon:"flame",test:(s,streak)=>streak>=3}];
+const initialState={ posts:SEED_POSTS, people:SEED_PEOPLE, spaces:SEED_SPACES, jobs:SEED_JOBS, notifs:SEED_NOTIFS, xp:140, badges:[], stats:{}, profile:{connections:1200,audits:340,caps:291}, loaded:false };
+const XP_RULES={ADD_POST:20,ADD_COMMENT:10,VOTE:5,CONNECT:8,REPOST:5,APPLY_JOB:15,ADD_SPACE:30};
+const STAT_KEY={ADD_POST:"posts",ADD_COMMENT:"comments",VOTE:"votes",CONNECT:"connects",APPLY_JOB:"applies",ADD_SPACE:"spaces",TOGGLE_LIKE:"likes"};
+function reducer(prev,a) {
+  let state=coreReducer(prev,a);
+  if(state===prev) return state;
+  let gain=XP_RULES[a.type]||0;
+  if(a.type==="TOGGLE_LIKE"){ const was=prev.posts.find(p=>p.id===a.id); gain=was&&!was.liked?2:0; }
+  if(a.type==="ADD_COMMENT" && a.comment && a.comment.name!==ME.name) gain=0;
+  if(gain){ const key=STAT_KEY[a.type]; const stats={...(state.stats||{})}; if(key) stats[key]=(stats[key]||0)+1;
+    state={...state, xp:(state.xp||0)+gain, stats}; }
+  return state;
+}
+function coreReducer(state,a) {
+  switch(a.type) {
+    case "HYDRATE": return { ...initialState, ...a.payload, loaded:true };
+    case "MERGE_REMOTE": {
+      const remote=a.posts||[]; const remoteIds=new Set(remote.map(p=>p.id));
+      const localOnly=state.posts.filter(p=>p.authorId==="me" && !remoteIds.has(p.id));
+      const merged=[...localOnly,...remote].sort((x,y)=>y.time-x.time);
+      return { ...state, posts:merged };
+    }
+    case "MARK_LOADED": return { ...state, loaded:true };
+    case "TOGGLE_LIKE": return { ...state, posts:state.posts.map(p=>p.id===a.id?{...p,liked:!p.liked,likes:p.likes+(p.liked?-1:1)}:p) };
+    case "TOGGLE_SAVE": return { ...state, posts:state.posts.map(p=>p.id===a.id?{...p,saved:!p.saved}:p) };
+    case "REPOST": return { ...state, posts:state.posts.map(p=>p.id===a.id?{...p,reposts:p.reposts+1,reposted:true}:p) };
+    case "VOTE": return { ...state, posts:state.posts.map(p=>{ if(p.id!==a.id||p.votedIdx!=null) return p; const opts=p.poll.options.map((o,i)=>i===a.idx?{...o,votes:o.votes+1}:o); return {...p,votedIdx:a.idx,poll:{...p.poll,options:opts}}; }) };
+    case "ADD_COMMENT": return { ...state, posts:state.posts.map(p=>p.id===a.id?{...p,comments:[...p.comments,a.comment]}:p) };
+    case "ADD_POST": return { ...state, posts:[a.post,...state.posts] };
+    case "CONNECT": return { ...state, people:state.people.map(u=>u.id===a.id?{...u,connected:true}:u), profile:{...state.profile,connections:state.profile.connections+1} };
+    case "REMIND": return { ...state, spaces:state.spaces.map(s=>s.id===a.id?{...s,reminded:!s.reminded}:s) };
+    case "ADD_SPACE": return { ...state, spaces:[a.space,...state.spaces] };
+    case "APPLY_JOB": return { ...state, jobs:(state.jobs||[]).map(j=>j.id===a.id?{...j,applied:true}:j) };
+    case "READ_NOTIFS": return { ...state, notifs:(state.notifs||[]).map(n=>({...n,read:true})) };
+    case "ADD_BADGE": { if((state.badges||[]).includes(a.id)) return state; const b=BADGES.find(x=>x.id===a.id);
+      return { ...state, badges:[...(state.badges||[]),a.id], notifs:[{id:"nb"+Date.now()+a.id,icon:"trophy",text:"Badge unlocked \u2014 "+(b?b.name:a.id),time:Date.now(),read:false},...(state.notifs||[])] }; }
+    case "SIM_ENGAGE": { const mine=state.posts.find(p=>p.authorId==="me"); if(!mine) return state;
+      const c={id:"c"+Date.now(),name:"Riya Kapoor",initials:"RK",color:"green",text:a.text,time:Date.now()};
+      return { ...state, posts:state.posts.map(p=>p===mine?{...p,likes:p.likes+a.likes,comments:[...p.comments,c]}:p),
+        notifs:[{id:"nl"+Date.now(),icon:"heart",text:"Riya Kapoor and "+(a.likes-1)+" others liked your post",time:Date.now(),read:false},
+                {id:"nc"+Date.now(),icon:"message-circle",text:"Riya Kapoor replied: \u201c"+a.text.slice(0,52)+"\u201d",time:Date.now(),read:false},...(state.notifs||[])] }; }
+    default: return state;
+  }
+}
+const StoreCtx=createContext(null);
+const useStore=()=>useContext(StoreCtx);
+const handleFrom=n=>"@"+String(n).toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,15);
+const fmtK=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1000?(n/1000).toFixed(1).replace(/\.0$/,"")+"K":String(n);
+const viewsOf=p=>p.likes*43+p.reposts*210+p.comments.length*118+317;
+function timeAgo(ts) {
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return "now"; if(s<3600) return Math.floor(s/60)+"m"; if(s<86400) return Math.floor(s/3600)+"h"; return Math.floor(s/86400)+"d";
+}
+/* ===================== AI (live + offline fallback) ===================== */
+const KB=[
+  { k:["smeta 6.1","smeta 6","changes in smeta","new smeta"], a:"**Key changes in SMETA 6.1:**\n- Stronger focus on the management systems pillar, requiring evidence that policies are implemented, not just documented.\n- Tighter health & safety sub-requirements around chemical storage, MSDS availability and PPE issuance logs.\n- Expanded due-diligence expectations aligned with the UN Guiding Principles.\n- Clearer guidance on responsible recruitment and migrant-worker fee repayment.\nAlways confirm the exact wording against the current Sedex Measurement Criteria, as it is periodically updated." },
+  { k:["sa8000","sa 8000"], a:"**SA8000 vs SMETA — the core difference:**\n- SA8000 is a certifiable management-system standard (SAI). A facility is audited against 9 elements and, if compliant, receives a certificate valid 3 years with surveillance audits.\n- SMETA is an audit methodology (Sedex), not a certification. It produces an audit report and CAPR, not a pass/fail certificate.\nUse SA8000 when a buyer requires certification; SMETA when they want a shared, comparable audit report on the Sedex platform." },
+  { k:["cap","corrective action","subcontract"], a:"**Drafting a CAP for unauthorized subcontracting:**\n- Root cause: identify why production was outsourced (capacity, cost, deadline) — not just that it happened.\n- Immediate correction: halt the unauthorized work, disclose all subcontractor sites to the buyer.\n- Corrective action: establish a written subcontractor approval procedure with buyer sign-off before any outsourcing.\n- Preventive action: add subcontracting to internal audit scope; train sourcing/merchandising staff.\n- Evidence & timeline: attach the new procedure, training records, and approved-vendor list; assign an owner and a closure date (usually 30–90 days).\nThis is a zero-tolerance/critical finding under most codes (BSCI, SMETA, WRAP), so transparency is the priority." },
+  { k:["iso 45001","45001","clause 6"], a:"**ISO 45001 Clause 6 (Planning) covers:**\n- 6.1 Actions to address risks and opportunities — hazard identification, assessment of OH&S risks, legal and other requirements.\n- 6.1.2 A formal process for hazard identification that is ongoing and proactive.\n- 6.2 OH&S objectives and planning to achieve them — measurable, monitored, communicated, and updated.\nThe intent is risk-based planning: you cannot manage what you have not systematically identified. Verify clause numbering against your copy of ISO 45001:2018." },
+  { k:["slcp","converged"], a:"**SLCP** (Social & Labor Convergence Program) uses the Converged Assessment Framework (CAF) — a data-collection tool, not a certification. A facility self-assesses, a verifier confirms the data, and the Verified Assessment is shared with multiple buyers, reducing audit duplication. There is no 'SLCP certificate' or pass/fail score." },
+  { k:["bsci","amfori"], a:"**amfori BSCI** audits against 13 performance areas and grades A–E (A best, E worst). It is not a certification but a graded audit on the amfori platform. A 2-year cycle applies; grades C, D, E trigger a follow-up audit within 12 months." },
+  { k:["c-tpat","ctpat"], a:"**C-TPAT** (Customs-Trade Partnership Against Terrorism) is a US CBP voluntary supply-chain security program — distinct from social compliance. Minimum security criteria cover physical security, access controls, personnel/procedural security, container/conveyance integrity, and cybersecurity. Validation is by CBP, not a third-party certificate." },
+  { k:["wrap"], a:"**WRAP** (Worldwide Responsible Accredited Production) certifies facilities against 12 principles, mostly apparel/footwear/sewn products. Certificates are Platinum (2 yr), Gold (1 yr), or Silver (6 mo) depending on compliance. It is a facility-level certification, unlike SMETA." },
+];
+function offlineAnswer(q) {
+  const ql=q.toLowerCase();
+  let best=null,score=0;
+  for(const e of KB){ const s=e.k.reduce((acc,kw)=>acc+(ql.includes(kw)?1:0),0); if(s>score){score=s;best=e;} }
+  if(best && score>0) return best.a;
+  return "I can help with SMETA, BSCI, SA8000, WRAP, SLCP, C-TPAT, ISO 14001/45001, HIGG and ESG — interpreting requirements, drafting CAPs, or running gap analysis. Try asking about a specific standard or finding. (Running in offline mode; connect to the live assistant for open-ended answers.)";
+}
+const API_BASE = (window.RYUK_API_BASE || "").replace(/\/$/,"");
+const APP_KEY = window.RYUK_APP_KEY || "";  // set to match backend APP_SECRET if you enable it
+const LIVE = !!API_BASE;  // when true, the shared feed is real, not device-local
+function apiHeaders(){ const h={"Content-Type":"application/json"}; if(APP_KEY) h["x-app-key"]=APP_KEY; return h; }
+async function feedFetch(){ if(!LIVE) return null;
+  try{ const r=await fetch(API_BASE+"/api/feed?limit=50"); if(!r.ok) return null; const d=await r.json(); return d.posts||[]; }catch(e){ return null; } }
+async function feedPost(post){ if(!LIVE) return null;
+  try{ const r=await fetch(API_BASE+"/api/feed",{method:"POST",headers:apiHeaders(),body:JSON.stringify(post)}); if(!r.ok) return null; const d=await r.json(); return d.post; }catch(e){ return null; } }
+async function feedLike(id){ if(!LIVE) return; try{ await fetch(API_BASE+"/api/feed/"+id+"/like",{method:"POST",headers:apiHeaders()}); }catch(e){} }
+async function feedComment(id,author,body){ if(!LIVE) return null;
+  try{ const r=await fetch(API_BASE+"/api/feed/"+id+"/comment",{method:"POST",headers:apiHeaders(),body:JSON.stringify({author,body})}); if(!r.ok) return null; const d=await r.json(); return d.comment; }catch(e){ return null; } }
+function remoteToPost(p){ return { id:p.id, authorId:p.author===ME.name?"me":"remote", name:p.author, initials:(p.author||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase(), color:"green", verified:false, role:"Auditor", org:p.handle?("@"+p.handle):"Ryuk member", time:p.created, tag:p.tag||"General", tagColor:TAGCOLOR[p.tag]||"green", body:p.body, likes:p.likes||0, liked:false, saved:false, reposts:0, comments:(p.comments||[]).map(c=>({id:c.id,name:c.author,initials:(c.author||"?").slice(0,2).toUpperCase(),color:"blue",text:c.body,time:c.created})) }; }
+async function askAI(history) {
+  const system="You are the Ryuk AI Audit Assistant, an expert in social compliance and audit standards: SMETA, BSCI, SA8000, WRAP, SLCP, C-TPAT, ISO 9001/14001/45001, HIGG and ESG. Help auditors, factories and compliance pros interpret standards, draft CAPs, assess risk and understand regulations. Be precise, cite the relevant standard/clause where possible, keep answers practical and structured with short paragraphs or bullets. Never invent clause numbers you are unsure of.";
+  if(!API_BASE) return offlineAnswer(history[history.length-1].content);
+  try {
+    const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),20000);
+    const headers={"Content-Type":"application/json"}; if(APP_KEY) headers["x-app-key"]=APP_KEY;
+    const res=await fetch(API_BASE+"/api/chat",{ method:"POST", headers, signal:ctrl.signal, body:JSON.stringify({ system, messages:history.map(m=>({role:m.role,content:m.content})) }) });
+    clearTimeout(to);
+    if(!res.ok) throw new Error("bad "+res.status);
+    const data=await res.json();
+    const txt=(data.text||"").trim();
+    return txt || offlineAnswer(history[history.length-1].content);
+  } catch(e) {
+    return offlineAnswer(history[history.length-1].content);
+  }
+}
+/* ===================== SHARED BITS ===================== */
+function useCountUp(target,dur=900) {
+  const [v,setV]=useState(0);
+  useEffect(()=>{ let raf,start; const tick=t=>{ if(!start)start=t; const p=Math.min((t-start)/dur,1); setV(Math.round(target*(1-Math.pow(1-p,3)))); if(p<1)raf=requestAnimationFrame(tick); }; raf=requestAnimationFrame(tick); return ()=>cancelAnimationFrame(raf); },[target]);
+  return v;
+}
+function IconBtn({name,onClick,label,dot}) {
+  const ripple=useRipple();
+  return <button className="press" aria-label={label} onClick={e=>{ripple(e); onClick&&onClick();}} style={{ width:40, height:40, borderRadius:11, display:"flex", alignItems:"center", justifyContent:"center", position:"relative" }}>
+    <Icon name={name} size={21} style={{color:"var(--muted)"}} />
+    {dot && <span style={{ position:"absolute", top:9, right:9, width:7, height:7, borderRadius:"50%", background:"var(--accent)", border:"1.5px solid var(--surface)" }} />}
+  </button>;
+}
+function Splash({out}) {
+  return <div style={{ position:"fixed", inset:0, zIndex:1000, background:"var(--bg)", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", animation:out?"fadeOutSplash 0.5s ease forwards":"none" }}>
+    <div style={{ width:76, height:76, borderRadius:22, background:"var(--grad)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"var(--shadow-brand)", animation:"scaleIn 0.6s cubic-bezier(.34,1.56,.64,1)" }}><Icon name="shield-check" size={40} style={{color:"var(--on-brand)"}} /></div>
+    <div className="shine-text" style={{ fontFamily:"var(--display)", fontSize:36, fontWeight:700, marginTop:18, letterSpacing:"-0.01em" }}>Ryuk</div>
+    <div style={{ fontSize:11, color:"var(--hint)", marginTop:7, letterSpacing:"0.22em", textTransform:"uppercase", fontWeight:600 }}>The Social Audit Network</div>
+    <div style={{ width:122, height:3, borderRadius:3, background:"var(--surface3)", overflow:"hidden", marginTop:28 }}><div style={{ height:"100%", width:"42%", borderRadius:3, background:"var(--grad)", animation:"loadSlide 1.1s ease-in-out infinite" }} /></div>
+  </div>;
+}
+function TopBar({title,subtitle,theme,onToggle,streak,onBell,unread}) {
+  return <div style={{ position:"sticky", top:0, zIndex:50, background:"var(--glass)", backdropFilter:"blur(18px) saturate(170%)", WebkitBackdropFilter:"blur(18px) saturate(170%)", borderBottom:"1px solid var(--border)", padding:"calc(13px + env(safe-area-inset-top)) 16px 11px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+    <div>
+      <div style={{ display:"flex", alignItems:"center", gap:9 }}>
+        {title==="Ryuk" && <div style={{ width:31, height:31, borderRadius:10, background:"var(--grad)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"var(--shadow-brand), inset 0 1px 0 rgba(255,255,255,0.35)" }}><Icon name="shield-check" size={18} style={{color:"var(--on-brand)"}} /></div>}
+        <span style={{ fontSize:title==="Ryuk"?22:19, fontWeight:700, letterSpacing:"-0.01em", fontFamily:title==="Ryuk"?"var(--display)":"var(--font)" }}>{title==="Ryuk"?<span className="shine-text">Ryuk</span>:title}</span>
+        {streak>=2 && <span style={{ display:"flex", alignItems:"center", gap:4, background:"var(--accent-soft)", color:"var(--brand-hi)", padding:"3px 9px", borderRadius:14, fontSize:11, fontWeight:800, fontFamily:"var(--mono)" }}><Icon name="flame" size={13} />{streak}</span>}<XPPill />
+      </div>
+      {subtitle && <div style={{ fontSize:11.5, color:"var(--hint)", marginTop:2, marginLeft:title==="Ryuk"?39:0 }}>{subtitle}</div>}
+    </div>
+    <div style={{ display:"flex", gap:4 }}>
+      <IconBtn name="palette" onClick={onToggle} label="Switch gold / lavender theme" />
+      <IconBtn name="search" label="Search" />
+      <IconBtn name="bell" label="Alerts" dot={unread} onClick={onBell} />
+    </div>
+  </div>;
+}
+function ActBtn({icon,label,active,activeColor,onClick,pop}) {
+  const ripple=useRipple();
+  return <button className="press" onClick={e=>{ripple(e); onClick&&onClick();}} style={{ display:"flex", alignItems:"center", gap:6, padding:"7px 10px", borderRadius:9, color:active?activeColor:"var(--hint)", fontSize:12.5, fontWeight:600, minHeight:38 }}>
+    <Icon name={icon} size={18} style={pop?{animation:"heartPop 0.4s"}:undefined} />
+    {label!=null && <span style={{fontFamily:"var(--mono)",fontSize:12}}>{label}</span>}
+  </button>;
+}
+function SectionLabel({icon,text,accent}) {
+  return <div style={{ display:"flex", alignItems:"center", gap:6, fontSize:11.5, fontWeight:800, color:accent?"var(--accent)":"var(--hint)", letterSpacing:"0.07em", marginBottom:13, marginTop:6 }}><Icon name={icon} size={accent?10:14} style={accent?{animation:"pulse 1.2s infinite"}:undefined} />{text}</div>;
+}
+/* ===================== COMMENTS SHEET ===================== */
+function CommentsSheet({post,onClose}) {
+  const { dispatch }=useStore();
+  const [text,setText]=useState("");
+  const ripple=useRipple();
+  const send=()=>{ const t=text.trim(); if(!t) return; dispatch({type:"ADD_COMMENT",id:post.id,comment:{id:"c"+Date.now(),name:ME.name,initials:ME.initials,color:ME.color,text:t,time:Date.now()}}); if(LIVE && post.authorId==="remote") feedComment(post.id,ME.name,t); setText(""); };
+  return <div style={{ position:"fixed", inset:0, zIndex:300, display:"flex", flexDirection:"column", justifyContent:"flex-end", background:"rgba(0,0,0,0.4)", animation:"overlayIn 0.25s" }} onClick={onClose}>
+    <div onClick={e=>e.stopPropagation()} style={{ background:"var(--bg)", borderRadius:"22px 22px 0 0", maxHeight:"82vh", display:"flex", flexDirection:"column", animation:"slideUp 0.35s cubic-bezier(.22,1,.36,1)", maxWidth:480, margin:"0 auto", width:"100%" }}>
+      <div style={{ padding:"14px 18px", borderBottom:"1px solid var(--border)", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+        <span style={{ fontSize:15, fontWeight:700 }}>{post.comments.length} comment{post.comments.length!==1?"s":""}</span>
+        <button className="press" onClick={onClose} aria-label="Close" style={{ width:34, height:34, borderRadius:"50%", background:"var(--surface2)", display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name="x" size={18} /></button>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"14px 18px" }}>
+        {post.comments.length===0 && <div style={{ textAlign:"center", color:"var(--hint)", fontSize:13, padding:"30px 0" }}>Be the first to comment.</div>}
+        {post.comments.map(c=><div key={c.id} className="fade-up" style={{ display:"flex", gap:10, marginBottom:16 }}>
+          <Avatar initials={c.initials} color={c.color} size={34} />
+          <div style={{ flex:1 }}>
+            <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:14, borderTopLeftRadius:4, padding:"10px 13px" }}>
+              <div style={{ fontSize:12.5, fontWeight:700, marginBottom:3 }}>{c.name}</div>
+              <div style={{ fontSize:13.5, lineHeight:1.5 }}>{c.text}</div>
+            </div>
+            <div style={{ fontSize:11, color:"var(--hint)", marginTop:4, marginLeft:4 }}>{timeAgo(c.time)}</div>
+          </div>
+        </div>)}
+      </div>
+      <div style={{ padding:"12px 16px", borderTop:"1px solid var(--border)", display:"flex", gap:9, alignItems:"flex-end" }}>
+        <textarea value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}}} placeholder="Add a comment…" rows={1} style={{ flex:1, resize:"none", padding:"11px 15px", borderRadius:22, border:"1px solid var(--border2)", background:"var(--surface2)", color:"var(--text)", fontSize:14, maxHeight:90, outline:"none" }} />
+        <button className="press" onClick={e=>{ripple(e);send();}} disabled={!text.trim()} aria-label="Send" style={{ width:44, height:44, borderRadius:"50%", flexShrink:0, background:text.trim()?"var(--grad)":"var(--surface3)", display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name="arrow-up" size={20} style={{color:text.trim()?"var(--on-brand)":"var(--hint)"}} /></button>
+      </div>
+    </div>
+  </div>;
+}
+/* ===================== POST CARD (X-style) ===================== */
+function QuoteCard({q}) {
+  return <div style={{ border:"1px solid var(--border2)", borderRadius:14, padding:"10px 13px", marginBottom:10, marginTop:4, background:"var(--surface)" }}>
+    <div style={{ display:"flex", alignItems:"center", gap:5, marginBottom:4, flexWrap:"wrap" }}>
+      <Avatar initials={q.initials} color={q.color} size={20} />
+      <span style={{fontWeight:700,fontSize:13}}>{q.name}</span>
+      {q.verified && <Verified />}
+      <span style={{color:"var(--hint)",fontSize:12}}>{handleFrom(q.name)} · {timeAgo(q.time)}</span>
+    </div>
+    <div style={{ fontSize:13.5, lineHeight:1.5, display:"-webkit-box", WebkitLineClamp:4, WebkitBoxOrient:"vertical", overflow:"hidden" }}>{q.body}</div>
+  </div>;
+}
+function XAct({icon,count,active,activeColor,onClick,pop,label,spark}) {
+  return <button className="xact" aria-label={label} onClick={e=>{ if(spark&&!active) sparkBurst(e.currentTarget); onClick&&onClick(); }} style={{ display:"flex", alignItems:"center", gap:4, padding:"8px", borderRadius:20, color:active?activeColor:"var(--hint)", minHeight:36 }}>
+    <Icon name={icon} size={18} style={pop?{animation:"heartPop 0.4s"}:undefined} />
+    {count!=null && count>0 && <span style={{fontFamily:"var(--mono)",fontSize:11.5,fontWeight:600}}>{fmtK(count)}</span>}
+  </button>;
+}
+function RepostSheet({onRepost,onQuote,onClose}) {
+  const ripple=useRipple();
+  return <div style={{ position:"fixed", inset:0, zIndex:300, background:"rgba(0,0,0,0.5)", animation:"overlayIn 0.2s", display:"flex", flexDirection:"column", justifyContent:"flex-end" }} onClick={e=>{e.stopPropagation(); onClose();}}>
+    <div onClick={e=>e.stopPropagation()} style={{ background:"var(--bg)", borderRadius:"22px 22px 0 0", maxWidth:480, margin:"0 auto", width:"100%", padding:"8px 16px 18px", animation:"slideUp 0.3s cubic-bezier(.22,1,.36,1)", borderTop:"1px solid var(--border2)" }}>
+      <div style={{ width:38, height:4.5, borderRadius:3, background:"var(--surface3)", margin:"6px auto 10px" }} />
+      {[["repeat","Repost","Share instantly with your network",onRepost],["quote","Quote","Add your own take before sharing",onQuote]].map(([ic,t,s,fn])=><button key={t} className="press" onClick={e=>{ripple(e); fn();}} style={{ width:"100%", display:"flex", alignItems:"center", gap:13, padding:"12px 6px", textAlign:"left", borderRadius:12 }}>
+        <div style={{ width:42, height:42, borderRadius:"50%", background:"var(--brand-soft)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><Icon name={ic} size={19} style={{color:"var(--brand-hi)"}} /></div>
+        <div><div style={{fontSize:14.5,fontWeight:700}}>{t}</div><div style={{fontSize:12,color:"var(--hint)"}}>{s}</div></div>
+      </button>)}
+      <button className="press" onClick={e=>{ripple(e); onClose();}} style={{ width:"100%", marginTop:10, padding:"13px", borderRadius:24, border:"1px solid var(--border2)", fontSize:14, fontWeight:700, background:"var(--surface)" }}>Cancel</button>
+    </div>
+  </div>;
+}
+function PostCard({post,idx,onComments,onQuote}) {
+  const { dispatch }=useStore(); const toast=useToast(); const ripple=useRipple();
+  const [pop,setPop]=useState(false); const [repostSheet,setRepostSheet]=useState(false);
+  const [blast,setBlast]=useState(false); const lastTap=useRef(0);
+  const totalVotes=post.poll?post.poll.options.reduce((a,o)=>a+o.votes,0):0;
+  const like=()=>{ if(!post.liked){setPop(true);setTimeout(()=>setPop(false),400); buzz(10); if(LIVE && post.authorId==="remote") feedLike(post.id);} dispatch({type:"TOGGLE_LIKE",id:post.id}); };
+  const tapLike=()=>{ const n=Date.now(); if(n-lastTap.current<320){ setBlast(true); buzz(14); if(!post.liked) like(); setTimeout(()=>setBlast(false),720); } lastTap.current=n; };
+  const save=()=>{ buzz(8); dispatch({type:"TOGGLE_SAVE",id:post.id}); toast(post.saved?"Removed from library":"Saved to your library",post.saved?"bookmark-off":"bookmark"); };
+  const doRepost=()=>{ setRepostSheet(false); buzz(10); dispatch({type:"REPOST",id:post.id}); toast("Reposted to your network","repeat"); };
+  const doQuote=()=>{ setRepostSheet(false); onQuote&&onQuote(post); };
+  return <article className="fade-up" style={{ position:"relative", borderBottom:"1px solid var(--border)", padding:"12px 16px 6px", animationDelay:`${Math.min(idx,6)*0.06}s`, background:"var(--surface)" }}>
+    {blast && <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", pointerEvents:"none", zIndex:5 }}><Icon name="heart-filled" size={74} style={{ color:"var(--brand-hi)", animation:"heartBlast 0.7s cubic-bezier(.22,1,.36,1) forwards", filter:"drop-shadow(0 4px 20px var(--brand))" }} /></div>}
+    <div style={{ display:"flex", gap:10 }}>
+      <Avatar initials={post.initials} color={post.color} size={42} ring={post.verified} />
+      <div style={{ flex:1, minWidth:0 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:4, minWidth:0 }}>
+          <span style={{fontWeight:800,fontSize:14.5,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{post.name}</span>
+          {post.verified && <Verified />}
+          <span style={{color:"var(--hint)",fontSize:12.5,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",flexShrink:1}}>{post.anon?"@anonymous":handleFrom(post.name)} · {timeAgo(post.time)}</span>
+          <button className="press" onClick={()=>toast("Post options","dots")} aria-label="More" style={{ marginLeft:"auto", flexShrink:0, width:30, height:30, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", color:"var(--hint)" }}><Icon name="dots" size={16} /></button>
+        </div>
+        <div style={{ fontSize:11.5, color:"var(--muted)", marginTop:-1, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{post.anon?post.org:`${post.role} · ${post.org}`}</div>
+        {post.body && <p onClick={tapLike} style={{ fontSize:14.5, lineHeight:1.5, margin:"5px 0 4px", whiteSpace:"pre-wrap", wordBreak:"break-word", cursor:"default" }}>{post.body} <span style={{color:"var(--brand-hi)",fontWeight:600}}>#{post.tag.replace(/\s+/g,"")}</span></p>}
+        {post.quote && <QuoteCard q={post.quote} />}
+        {post.attachment && <button className="press-soft" onClick={()=>toast("Opening document…","file-description")} style={{ width:"100%", display:"flex", alignItems:"center", gap:11, padding:"11px 13px", background:"var(--surface2)", borderRadius:14, margin:"4px 0 6px", border:"1px solid var(--border)", textAlign:"left" }}>
+          <div style={{ width:38, height:38, borderRadius:10, background:"var(--brand-soft)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><Icon name="file-description" size={20} style={{color:"var(--brand-hi)"}} /></div>
+          <div style={{ flex:1, minWidth:0 }}><div style={{fontSize:13,fontWeight:600}}>{post.attachment}</div><div style={{fontSize:11.5,color:"var(--hint)"}}>Attachment · Tap to view</div></div>
+          <Icon name="download" size={18} style={{color:"var(--muted)"}} />
+        </button>}
+        {post.poll && <div style={{ margin:"5px 0 4px" }}>
+          <div style={{ fontSize:14, fontWeight:600, marginBottom:9 }}>{post.poll.question} <span style={{color:"var(--brand-hi)",fontWeight:600}}>#{post.tag.replace(/\s+/g,"")}</span></div>
+          <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+            {post.poll.options.map((o,i)=>{ const voted=post.votedIdx!=null; const pct=totalVotes?Math.round(o.votes/totalVotes*100):0; const mine=post.votedIdx===i;
+              return <button key={i} className="press-soft" onClick={e=>{ripple(e); if(!voted){buzz(8); dispatch({type:"VOTE",id:post.id,idx:i}); toast("Vote recorded \u2014 +5 XP","circle-check");}}} style={{ position:"relative", overflow:"hidden", textAlign:"left", border:`1.5px solid ${mine?"var(--brand)":"var(--border2)"}`, borderRadius:11, padding:"10px 13px", background:"var(--surface)" }}>
+                <div style={{ position:"absolute", left:0, top:0, bottom:0, width:voted?`${pct}%`:"0%", background:"var(--brand-soft)", transition:"width 0.7s cubic-bezier(.22,1,.36,1)" }} />
+                <div style={{ position:"relative", display:"flex", justifyContent:"space-between", fontSize:13, fontWeight:500 }}><span>{mine && <Icon name="check" size={13} style={{color:"var(--brand-hi)",marginRight:5}} />}{o.label}</span>{voted && <span style={{fontFamily:"var(--mono)",fontWeight:700,color:"var(--brand-hi)"}}>{pct}%</span>}</div>
+              </button>; })}
+          </div>
+          <div style={{ fontSize:11.5, color:"var(--hint)", marginTop:7, fontFamily:"var(--mono)" }}>{fmtK(totalVotes)} votes{post.votedIdx==null?" · tap to vote":""}</div>
+        </div>}
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginLeft:-8, marginTop:1, maxWidth:430 }}>
+          <XAct icon="message-circle" count={post.comments.length} onClick={()=>onComments(post)} label="Reply" />
+          <XAct icon="repeat" count={post.reposts} active={!!post.reposted} activeColor="var(--brand-hi)" onClick={()=>setRepostSheet(true)} label="Repost" />
+          <XAct icon={post.liked?"heart-filled":"heart"} count={post.likes} active={post.liked} activeColor="var(--accent)" onClick={like} pop={pop} label="Like" spark />
+          <XAct icon="chart-bar" count={viewsOf(post)} onClick={()=>toast("Post analytics — v2","chart-bar")} label="Views" />
+          <div style={{ display:"flex" }}>
+            <XAct icon={post.saved?"bookmark-filled":"bookmark"} active={post.saved} activeColor="var(--brand-hi)" onClick={save} label="Bookmark" />
+            <XAct icon="share-3" onClick={()=>toast("Share link copied","link")} label="Share" />
+          </div>
+        </div>
+      </div>
+    </div>
+    {repostSheet && <RepostSheet onRepost={doRepost} onQuote={doQuote} onClose={()=>setRepostSheet(false)} />}
+  </article>;
+}
+/* ===================== COMPOSER (X-style) ===================== */
+const TAGS=["SMETA","BSCI","SA8000","WRAP","SLCP","C-TPAT","ISO 45001","ISO 14001","HIGG","ESG"];
+const TAGCOLOR={SMETA:"green",BSCI:"blue",SA8000:"purple",WRAP:"amber",SLCP:"blue","C-TPAT":"coral","ISO 45001":"amber","ISO 14001":"amber",HIGG:"pink",ESG:"green"};
+function Composer({onClose,quote}) {
+  const { dispatch }=useStore(); const toast=useToast(); const ripple=useRipple();
+  const MAX=280;
+  const [body,setBody]=useState(""); const [tag,setTag]=useState("SMETA");
+  const [mode,setMode]=useState("text"); const [attach,setAttach]=useState(null);
+  const [pollOpts,setPollOpts]=useState(["",""]);
+  const len=body.length, left=MAX-len, over=left<0;
+  const canPost=body.trim() && !over && (mode!=="poll" || pollOpts.filter(o=>o.trim()).length>=2);
+  const submit=()=>{
+    if(!canPost) return;
+    const post={ id:"p"+Date.now(), authorId:ME.id, name:ME.name, initials:ME.initials, color:ME.color, verified:ME.verified, role:ME.role, org:ME.org, time:Date.now(), tag, tagColor:TAGCOLOR[tag]||"green", body:body.trim(), likes:0, liked:false, saved:false, reposts:0, comments:[] };
+    if(mode==="poll") { post.poll={ question:body.trim(), options:pollOpts.filter(o=>o.trim()).map(o=>({label:o.trim(),votes:0})) }; post.votedIdx=null; post.body=""; }
+    if(mode==="attach" && attach) post.attachment=attach;
+    if(quote) post.quote={ name:quote.name, initials:quote.initials, color:quote.color, verified:quote.verified, time:quote.time, body:quote.body||(quote.poll?quote.poll.question:"") };
+    buzz(12); dispatch({type:"ADD_POST",post}); toast(quote?"Quote posted \u2014 +20 XP":(LIVE?"Posted to the shared feed":"Posted \u2014 +20 XP"),"circle-check"); onClose();
+    if(LIVE && mode!=="attach"){ feedPost({ author:ME.name, handle:handleFrom(ME.name).replace("@",""), tag:post.tag, body:post.poll?post.poll.question:post.body }); }
+  };
+  const R=9, CIRC=2*Math.PI*R, prog=Math.min(len/MAX,1);
+  const ringColor=over?"#E5484D":(left<=20?"#F0A04B":"var(--brand-hi)");
+  return <div style={{ position:"fixed", inset:0, zIndex:300, background:"rgba(0,0,0,0.4)", animation:"overlayIn 0.25s", display:"flex", flexDirection:"column", justifyContent:"flex-end" }} onClick={onClose}>
+    <div onClick={e=>e.stopPropagation()} style={{ background:"var(--bg)", borderRadius:"22px 22px 0 0", maxHeight:"92vh", display:"flex", flexDirection:"column", animation:"slideUp 0.35s cubic-bezier(.22,1,.36,1)", maxWidth:480, margin:"0 auto", width:"100%" }}>
+      <div style={{ padding:"11px 16px 6px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+        <button className="press" onClick={onClose} style={{ fontSize:14.5, fontWeight:600, color:"var(--text)", padding:"6px 8px", borderRadius:8 }}>Cancel</button>
+        <button className="press" onClick={e=>{ripple(e);submit();}} disabled={!canPost} style={{ fontSize:14, fontWeight:800, color:canPost?"var(--on-brand)":"var(--hint)", background:canPost?"var(--grad)":"var(--surface3)", padding:"8px 19px", borderRadius:22, minHeight:38, boxShadow:canPost?"var(--shadow-brand)":"none" }}>{quote?"Quote":"Post"}</button>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"4px 16px 10px" }}>
+        <div style={{ display:"flex", gap:11 }}>
+          <Avatar initials={ME.initials} color={ME.color} size={42} ring />
+          <div style={{ flex:1, minWidth:0 }}>
+            <textarea autoFocus value={body} onChange={e=>setBody(e.target.value)} placeholder={quote?"Add your take…":(mode==="poll"?"Ask a poll question…":"What's happening in audit?")} rows={4} style={{ width:"100%", resize:"none", border:"none", background:"transparent", color:"var(--text)", fontSize:17, lineHeight:1.5, outline:"none", minHeight:quote?70:110, paddingTop:8 }} />
+            {quote && <QuoteCard q={{...quote,body:quote.body||(quote.poll?quote.poll.question:"")}} />}
+            {mode==="poll" && <div style={{ display:"flex", flexDirection:"column", gap:8, margin:"2px 0 6px" }}>
+              {pollOpts.map((o,i)=><div key={i} style={{ display:"flex", gap:8, alignItems:"center" }}>
+                <input value={o} onChange={e=>setPollOpts(pollOpts.map((x,k)=>k===i?e.target.value:x))} placeholder=`Option ${i+1}` style={{ flex:1, padding:"10px 13px", borderRadius:10, border:"1px solid var(--border2)", background:"var(--surface)", color:"var(--text)", fontSize:13.5, outline:"none" }} />
+                {pollOpts.length>2 && <button className="press" onClick={()=>setPollOpts(pollOpts.filter((_,k)=>k!==i))} aria-label="Remove option" style={{ color:"var(--hint)" }}><Icon name="x" size={18} /></button>}
+              </div>)}
+              {pollOpts.length<4 && <button className="press" onClick={()=>setPollOpts([...pollOpts,""])} style={{ display:"flex", alignItems:"center", gap:6, color:"var(--brand)", fontSize:13, fontWeight:600, padding:"6px 0" }}><Icon name="plus" size={16} />Add option</button>}
+            </div>}
+            {mode==="attach" && <button className="press-soft" onClick={()=>setAttach(attach?null:"Audit report draft.pdf")} style={{ width:"100%", display:"flex", alignItems:"center", gap:11, padding:"12px 13px", background:"var(--surface2)", borderRadius:14, border:"1px dashed var(--border2)", textAlign:"left", margin:"2px 0 6px" }}>
+              <Icon name={attach?"file-check":"file-plus"} size={21} style={{color:"var(--brand)"}} />
+              <div style={{ flex:1 }}><div style={{fontSize:13,fontWeight:600}}>{attach||"Attach a document"}</div><div style={{fontSize:11.5,color:"var(--hint)"}}>{attach?"Tap to remove":"Checklist, report or evidence"}</div></div>
+            </button>}
+          </div>
+        </div>
+        <div style={{ display:"flex", gap:7, overflowX:"auto", paddingTop:8, marginLeft:53 }}>{TAGS.map(t=>{ const on=tag===t; return <button key={t} className="press" onClick={()=>setTag(t)} style={{ whiteSpace:"nowrap", fontSize:11.5, fontWeight:700, padding:"5px 11px", borderRadius:16, minHeight:30, background:on?"var(--grad)":"var(--surface2)", color:on?"var(--on-brand)":"var(--muted)", border:on?"none":"1px solid var(--border)" }}>#{t.replace(/\s+/g,"")}</button>; })}</div>
+      </div>
+      <div style={{ borderTop:"1px solid var(--border)" }}>
+        <button className="press" onClick={()=>toast("Reply controls — v2","world")} style={{ display:"flex", alignItems:"center", gap:7, padding:"10px 16px 9px", color:"var(--brand)", fontSize:12.5, fontWeight:700, width:"100%", textAlign:"left", borderBottom:"1px solid var(--border)" }}><Icon name="world" size={15} />Everyone can reply</button>
+        <div style={{ display:"flex", alignItems:"center", padding:"6px 10px 12px" }}>
+          {[["poll","chart-bar","Add poll"],["attach","paperclip","Attach file"]].map(([m,ic,lb])=>{ const on=mode===m; return <button key={m} className="press" aria-label={lb} onClick={()=>setMode(on?"text":m)} style={{ width:42, height:42, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", color:on?"var(--on-brand)":"var(--brand-hi)", background:on?"var(--grad)":"transparent" }}><Icon name={ic} size={19} /></button>; })}
+          <div style={{ flex:1 }} />
+          {len>0 && <div style={{ display:"flex", alignItems:"center", gap:7, paddingRight:6 }}>
+            {left<=20 && <span style={{ fontSize:12.5, fontFamily:"var(--mono)", fontWeight:700, color:over?"#E5484D":"var(--muted)" }}>{left}</span>}
+            <svg width="28" height="28" style={{ transform:"rotate(-90deg)" }} aria-hidden="true"><circle cx="14" cy="14" r={R} fill="none" stroke="var(--surface3)" strokeWidth="2.5" /><circle cx="14" cy="14" r={R} fill="none" stroke={ringColor} strokeWidth="2.5" strokeDasharray={CIRC} strokeDashoffset={CIRC*(1-prog)} strokeLinecap="round" style={{ transition:"stroke-dashoffset 0.15s" }} /></svg>
+          </div>}
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+/* ===================== FEED (X-style) ===================== */
+const STANDARDS=["All","SMETA","BSCI","SA8000","WRAP","SLCP","C-TPAT","ISO 45001","ISO 14001","HIGG","ESG"];
+const FRESH_POOL=[
+  {authorId:"u5",name:"Lena Fischer",initials:"LF",color:"blue",verified:true,role:"BSCI Lead Auditor",org:"amfori · Berlin",tag:"BSCI",body:"amfori clarification just dropped: OHS findings under PA 7 now weigh heavier when the management system can't show closure evidence. Expect more C grades this cycle."},
+  {authorId:"u4",name:"Sanjay Rao",initials:"SR",color:"purple",verified:true,role:"APSCA Trainer",org:"Independent",tag:"APSCA",body:"The best findings I review all share one structure: objective evidence + requirement + nature of the gap. One sentence, no opinions. Teach juniors that and report quality jumps overnight."},
+  {authorId:"u1",name:"Riya Kapoor",initials:"RK",color:"green",verified:true,role:"APSCA Lead Auditor",org:"SGS · Mumbai",tag:"SMETA",body:"Hot take: a zero-finding audit is a red flag, not a win. Real facilities always have something to improve — the question is whether the auditor actually looked."},
+  {authorId:"u2",name:"Vivek Nair",initials:"VN",color:"amber",verified:false,role:"Compliance Manager",org:"Arvind Ltd · Pune",tag:"ESG",body:"We cut audit fatigue ~40% by mapping overlapping requirements across SMETA, BSCI and SA8000 into one internal master checklist. Happy to share the structure."},
+  {authorId:"u3",name:"Meera Thomas",initials:"MT",color:"coral",verified:true,role:"SLCP Verifier",org:"Independent · Bengaluru",tag:"SLCP",body:"Verifier diary: today a facility showed me worker committee minutes that were actually signed and actually actioned. It does happen. Credit where due."},
+];
+function buildFresh() {
+  const f=FRESH_POOL[Math.floor(Math.random()*FRESH_POOL.length)];
+  return {...f, id:"f"+Date.now()+Math.floor(Math.random()*999), time:Date.now(), tagColor:TAGCOLOR[f.tag]||"green", likes:4+Math.floor(Math.random()*52), liked:false, saved:false, reposts:Math.floor(Math.random()*9), comments:[]};
+}
+function NewPostsPill({pending,onReveal}) {
+  return <button className="press" onClick={onReveal} style={{ position:"fixed", top:128, left:"50%", transform:"translateX(-50%)", zIndex:70, display:"flex", alignItems:"center", gap:7, padding:"7px 16px 7px 9px", borderRadius:24, background:"var(--grad)", color:"var(--on-brand)", fontSize:12.5, fontWeight:800, boxShadow:"var(--shadow-brand)", animation:"pillDown 0.45s cubic-bezier(.22,1,.36,1)" }}>
+    <span style={{display:"flex"}}>{pending.slice(0,3).map((p,i)=><span key={p.id} style={{marginLeft:i?-9:0, borderRadius:"50%", boxShadow:"0 0 0 2px var(--brand-hi)"}}><Avatar initials={p.initials} color={p.color} size={22} /></span>)}</span>
+    <Icon name="arrow-up" size={15} />{pending.length} new post{pending.length>1?"s":""}
+  </button>;
+}
+function FeedScreen({onCompose}) {
+  const { state, dispatch }=useStore(); const ripple=useRipple();
+  const [feedTab,setFeedTab]=useState("foryou");
+  const [std,setStd]=useState("All"); const [comments,setComments]=useState(null);
+  const [pending,setPending]=useState([]);
+  const [pull,setPull]=useState(0),[refreshing,setRefreshing]=useState(false);
+  const touchY=useRef(null);
+  useEffect(()=>{ const t=setInterval(()=>{ if(document.hidden) return; setPending(p=>p.length>=3?p:[buildFresh(),...p]); }, 26000+Math.random()*22000); return ()=>clearInterval(t); },[]);
+  const reveal=useCallback(()=>{ buzz(10); setPending(p=>{ [...p].reverse().forEach(f=>dispatch({type:"ADD_POST",post:f})); return []; }); try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){} },[dispatch]);
+  const endPull=()=>{ touchY.current=null;
+    if(pull>58 && !refreshing){ setRefreshing(true); buzz(12);
+      setTimeout(()=>{ if(pending.length) reveal(); else dispatch({type:"ADD_POST",post:buildFresh()}); setRefreshing(false); setPull(0); },850);
+    } else if(!refreshing) setPull(0); };
+  const followed=new Set(["me",...state.people.filter(u=>u.connected).map(u=>u.id)]);
+  let shown=feedTab==="following"?state.posts.filter(p=>followed.has(p.authorId)):state.posts;
+  if(std!=="All") shown=shown.filter(p=>p.tag===std);
+  const live=state.posts.find(p=>p.id===comments?.id)||comments;
+  return <div className="scr-enter"
+    onTouchStart={e=>{ touchY.current=(window.scrollY||0)<=2?e.touches[0].clientY:null; }}
+    onTouchMove={e=>{ if(touchY.current!=null && !refreshing){ const dy=e.touches[0].clientY-touchY.current; if(dy>4) setPull(Math.min(dy*0.38,84)); } }}
+    onTouchEnd={endPull}>
+    <div style={{ display:"flex", position:"sticky", top:62, zIndex:40, background:"var(--glass)", backdropFilter:"blur(14px) saturate(150%)", WebkitBackdropFilter:"blur(14px) saturate(150%)", borderBottom:"1px solid var(--border)" }}>
+      {[["foryou","For you"],["following","Following"]].map(([k,lb])=>{ const on=feedTab===k; return <button key={k} className="press" onClick={e=>{ripple(e); buzz(6); setFeedTab(k);}} style={{ flex:1, position:"relative", padding:"14px 0 13px", fontSize:14.5, fontWeight:on?800:600, color:on?"var(--text)":"var(--hint)", minHeight:48, transition:"color 0.2s" }}>{lb}</button>; })}
+      <span style={{ position:"absolute", bottom:0, left:feedTab==="foryou"?"25%":"75%", transform:"translateX(-50%)", width:58, height:3.5, borderRadius:"3px 3px 0 0", background:"var(--grad)", transition:"left 0.3s cubic-bezier(.22,1,.36,1)" }} />
+    </div>
+    <div style={{ display:"flex", alignItems:"center", gap:7, padding:"7px 16px", background:LIVE?"var(--brand-soft)":"var(--surface2)", borderBottom:"1px solid var(--border)", fontSize:11.5, color:LIVE?"var(--brand-hi)":"var(--hint)", fontWeight:600 }}>
+      <span style={{ width:7, height:7, borderRadius:"50%", background:LIVE?"#3FB950":"var(--hint)", boxShadow:LIVE?"0 0 6px #3FB950":"none" }} />
+      {LIVE?"Live shared feed \u2014 posts are visible to all Ryuk members":"Demo mode \u2014 posts stay on this device only"}
+    </div>
+    <div style={{ display:"flex", gap:8, padding:"10px 16px", overflowX:"auto", borderBottom:"1px solid var(--border)", background:"var(--surface)" }}>
+      {STANDARDS.map(s=>{ const on=std===s; return <button key={s} className="press" onClick={e=>{ripple(e); setStd(s);}} style={{ whiteSpace:"nowrap", fontSize:12.5, fontWeight:700, padding:"7px 15px", borderRadius:20, minHeight:34, background:on?"var(--grad)":"var(--surface2)", color:on?"var(--on-brand)":"var(--muted)", border:on?"none":"1px solid var(--border)", boxShadow:on?"var(--shadow-brand)":"none" }}>{s}</button>; })}
+    </div>
+    <div style={{ height:refreshing?52:pull, transition:refreshing||pull===0?"height 0.25s ease":"none", display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>
+      <Icon name={refreshing?"loader-2":"arrow-down"} size={20} style={{ color:"var(--brand-hi)", transform:refreshing?"none":`rotate(${pull>58?180:0}deg)`, transition:"transform 0.2s", animation:refreshing?"spin 0.8s linear infinite":"none" }} />
+    </div>
+    <div key={feedTab+std} className="fade-in">
+      {shown.length===0 && <div style={{ padding:"56px 36px", textAlign:"center", color:"var(--hint)" }}>
+        <Icon name={feedTab==="following"?"users-plus":"inbox"} size={34} />
+        <div style={{ marginTop:12, fontSize:14.5, fontWeight:700, color:"var(--text)" }}>{feedTab==="following"?"Nothing here yet":"No posts tagged "+std}</div>
+        <div style={{ marginTop:5, fontSize:13, lineHeight:1.5 }}>{feedTab==="following"?"Connect with auditors in Explore — their posts will show up here.":"Be the first to post about it."}</div>
+      </div>}
+      {shown.map((p,i)=><PostCard key={p.id} post={p} idx={i} onComments={setComments} onQuote={q=>onCompose({quote:q})} />)}
+      {shown.length>0 && <div style={{ height:96, display:"flex", alignItems:"center", justifyContent:"center", gap:7, color:"var(--hint)", fontSize:12.5 }}><Icon name="circle-check" size={16} /> You're all caught up</div>}
+    </div>
+    <button className="press" onClick={()=>onCompose()} aria-label="New post" style={{ position:"fixed", bottom:80, left:"50%", transform:"translateX(calc(240px - 100% - 16px))", maxWidth:480, width:56, height:56, borderRadius:"50%", background:"var(--grad)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:60, animation:"fabGlow 4.5s ease-in-out infinite" }}><Icon name="pencil-plus" size={24} style={{color:"var(--on-brand)"}} /></button>
+    {pending.length>0 && !refreshing && <NewPostsPill pending={pending} onReveal={reveal} />}
+    {comments && <CommentsSheet post={live} onClose={()=>setComments(null)} />}
+  </div>;
+}
+/* ===================== SPACES ===================== */
+function SpeakerBubble({sp,size=56}) {
+  return <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:6, width:size+16 }}>
+    <div style={{ position:"relative" }}>
+      {sp.speaking && <span style={{ position:"absolute", inset:-4, borderRadius:"50%", border:"2.5px solid var(--brand-hi)", animation:"ring 1.6s ease-out infinite" }} />}
+      <Avatar initials={sp.i} color={sp.c} size={size} ring={sp.host} />
+      {sp.speaking && <span style={{ position:"absolute", bottom:-1, left:"50%", transform:"translateX(-50%)", display:"flex", gap:2, alignItems:"flex-end", height:18, background:"var(--surface)", padding:"2px 5px", borderRadius:8, boxShadow:"var(--shadow-sm)" }}>{[0,1,2].map(k=><span key={k} style={{ width:2.5, background:"var(--brand)", borderRadius:2, animation:"wave 0.7s ease-in-out infinite", animationDelay:`${k*0.15}s` }} />)}</span>}
+      {sp.host && !sp.speaking && <span style={{ position:"absolute", bottom:-2, right:-2, background:"var(--brand)", borderRadius:"50%", width:19, height:19, display:"flex", alignItems:"center", justifyContent:"center", border:"2px solid var(--surface)" }}><Icon name="microphone" size={10} style={{color:"var(--on-brand)"}} /></span>}
+    </div>
+    <span style={{ fontSize:11, fontWeight:600, textAlign:"center" }}>{sp.n}</span>
+    {sp.host && <span style={{ fontSize:9, color:"var(--brand)", fontWeight:800, marginTop:-4, letterSpacing:"0.05em" }}>HOST</span>}
+  </div>;
+}
+function SpaceCard({space,idx,onOpen}) {
+  const { dispatch }=useStore(); const ripple=useRipple(), toast=useToast(); const cnt=useCountUp(space.listeners);
+  const remind=(e)=>{ e.stopPropagation(); dispatch({type:"REMIND",id:space.id}); toast(space.reminded?"Reminder removed":"Reminder set","bell-check"); };
+  return <div className={"fade-up press-soft"+(space.live?" live-glow":"")} onClick={e=>{ripple(e); space.live?onOpen(space):remind(e);}} style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:18, padding:16, marginBottom:13, boxShadow:"var(--shadow)", animationDelay:`${Math.min(idx,6)*0.06}s`, cursor:"pointer" }}>
+    <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:7, flexWrap:"wrap" }}>
+        {space.live?<span style={{ display:"flex", alignItems:"center", gap:6, background:"var(--grad-warm)", color:"var(--on-brand)", padding:"3px 10px", borderRadius:20, fontSize:10.5, fontWeight:800, letterSpacing:"0.05em", boxShadow:"var(--shadow-brand)" }}><span style={{width:6,height:6,borderRadius:"50%",background:"var(--on-brand)",animation:"pulse 1.2s infinite"}} />LIVE</span>:<span style={{ display:"flex", alignItems:"center", gap:6, color:"var(--muted)", fontSize:11.5, fontWeight:600 }}><Icon name="calendar-event" size={14} />{space.scheduled}</span>}
+        {space.premium && <Tag label="Premium" color="amber" />}
+        <Tag label={space.tag} color="blue" />
+      </div>
+      {space.live && <span style={{ display:"flex", alignItems:"center", gap:4, color:"var(--muted)", fontSize:12, fontFamily:"var(--mono)" }}><Icon name="headphones" size={14} />{cnt.toLocaleString()}</span>}
+    </div>
+    <div style={{ fontSize:15.5, fontWeight:700, lineHeight:1.35, marginBottom:14 }}>{space.title}</div>
+    <div style={{ display:"flex", gap:2, marginBottom:2 }}>{space.speakers.map((sp,i)=><SpeakerBubble key={i} sp={sp} size={46} />)}</div>
+    <div style={{ marginTop:12 }}><span className="press" style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"10px 18px", borderRadius:24, background:space.live?"var(--grad)":(space.reminded?"var(--brand-soft)":"var(--surface2)"), color:space.live?"var(--on-brand)":(space.reminded?"var(--brand-hi)":"var(--text)"), fontSize:13, fontWeight:700, border:space.live?"none":"1px solid var(--border2)", boxShadow:space.live?"var(--shadow-brand)":"none" }}><Icon name={space.live?"headphones":(space.reminded?"bell-check":"bell-plus")} size={16} />{space.live?"Join room":(space.reminded?"Reminder on":"Set reminder")}</span></div>
+  </div>;
+}
+function LiveRoom({space,onClose}) {
+  const [muted,setMuted]=useState(true),[hand,setHand]=useState(false); const toast=useToast(), ripple=useRipple();
+  const cnt=useCountUp(space.listeners,700);
+  return <div style={{ position:"absolute", inset:0, zIndex:200, background:"var(--bg)", display:"flex", flexDirection:"column", animation:"slideUp 0.4s cubic-bezier(.22,1,.36,1)" }}>
+    <div style={{ height:130, background:"var(--grad)", backgroundSize:"200% 200%", animation:"gradShift 8s ease infinite", padding:"16px 18px", display:"flex", flexDirection:"column" }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+        <button className="press" onClick={e=>{ripple(e); onClose();}} style={{ display:"flex", alignItems:"center", gap:6, color:"var(--on-brand)", fontSize:13.5, fontWeight:600, padding:"6px 8px", borderRadius:10 }}><Icon name="chevron-down" size={20} /> Leave quietly</button>
+        <span style={{ display:"flex", alignItems:"center", gap:6, background:"rgba(0,0,0,0.22)", color:"#fff", padding:"4px 11px", borderRadius:20, fontSize:11, fontWeight:800 }}><span style={{width:6,height:6,borderRadius:"50%",background:"#fff",animation:"pulse 1.2s infinite"}} />LIVE</span>
+      </div>
+      <div style={{ marginTop:"auto" }}><Tag label={space.tag} solid /><h2 style={{ fontSize:19, fontWeight:800, lineHeight:1.25, color:"var(--on-brand)", marginTop:8 }}>{space.title}</h2></div>
+    </div>
+    <div style={{ flex:1, overflowY:"auto", padding:"22px 18px" }}>
+      <div style={{ display:"flex", alignItems:"center", gap:6, fontSize:12.5, color:"var(--muted)", fontFamily:"var(--mono)", marginBottom:22 }}><Icon name="headphones" size={15} />{cnt.toLocaleString()} listening</div>
+      <div style={{ fontSize:11.5, fontWeight:800, color:"var(--hint)", letterSpacing:"0.08em", marginBottom:16 }}>SPEAKERS</div>
+      <div style={{ display:"flex", flexWrap:"wrap", gap:16, marginBottom:30 }}>{space.speakers.map((sp,i)=><SpeakerBubble key={i} sp={sp} size={60} />)}</div>
+      <div style={{ fontSize:11.5, fontWeight:800, color:"var(--hint)", letterSpacing:"0.08em", marginBottom:16 }}>LISTENERS</div>
+      <div style={{ display:"flex", flexWrap:"wrap", gap:16 }}>{[["JD","blue","Jaya"],["SK","amber","Sara"],["MN","coral","Manoj"],["RP","purple","Ravi"],["TG","pink","Tara"],["VL","green","Vik"]].map(([i,c,n],k)=><SpeakerBubble key={k} sp={{i,c,n}} size={48} />)}</div>
+    </div>
+    <div style={{ padding:"14px 18px", borderTop:"1px solid var(--border)", background:"var(--surface)", display:"flex", alignItems:"center", gap:10 }}>
+      <button className="press" onClick={e=>{ripple(e); setMuted(!muted); toast(muted?"Mic on — you're live":"Muted","microphone");}} style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:8, padding:"13px", borderRadius:26, fontSize:13.5, fontWeight:700, background:muted?"var(--surface2)":"var(--grad)", color:muted?"var(--text)":"var(--on-brand)", border:muted?"1px solid var(--border2)":"none", minHeight:50, boxShadow:muted?"none":"var(--shadow-brand)" }}><Icon name={muted?"microphone-off":"microphone"} size={19} />{muted?"Muted":"Speaking"}</button>
+      <button className="press" onClick={e=>{ripple(e); setHand(!hand); toast(hand?"Hand lowered":"Hand raised ✋","hand-stop");}} aria-label="Raise hand" style={{ width:50, height:50, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", background:hand?"var(--brand-soft)":"var(--surface2)", border:"1px solid var(--border2)", color:hand?"var(--brand)":"var(--muted)" }}><Icon name="hand-stop" size={21} /></button>
+      <button className="press" onClick={()=>toast("👏 reaction sent","mood-smile")} aria-label="React" style={{ width:50, height:50, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", background:"var(--surface2)", border:"1px solid var(--border2)", color:"var(--muted)" }}><Icon name="mood-smile" size={21} /></button>
+    </div>
+  </div>;
+}
+function HostSheet({onClose,onLaunch}) {
+  const ripple=useRipple();
+  const [title,setTitle]=useState(""); const [tag,setTag]=useState("SMETA");
+  return <div style={{ position:"fixed", inset:0, zIndex:300, background:"rgba(0,0,0,0.4)", animation:"overlayIn 0.25s", display:"flex", flexDirection:"column", justifyContent:"flex-end" }} onClick={onClose}>
+    <div onClick={e=>e.stopPropagation()} style={{ background:"var(--bg)", borderRadius:"22px 22px 0 0", animation:"slideUp 0.35s cubic-bezier(.22,1,.36,1)", maxWidth:480, margin:"0 auto", width:"100%", padding:"18px" }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16 }}>
+        <span style={{ fontSize:16, fontWeight:800 }}>Start a Space</span>
+        <button className="press" onClick={onClose} aria-label="Close" style={{ width:34, height:34, borderRadius:"50%", background:"var(--surface2)", display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name="x" size={18} /></button>
+      </div>
+      <input autoFocus value={title} onChange={e=>setTitle(e.target.value)} placeholder="What's this Space about?" style={{ width:"100%", padding:"13px 15px", borderRadius:12, border:"1px solid var(--border2)", background:"var(--surface)", color:"var(--text)", fontSize:15, outline:"none", marginBottom:16 }} />
+      <SectionLabel icon="tag" text="TOPIC" />
+      <div style={{ display:"flex", gap:7, flexWrap:"wrap", marginBottom:22 }}>{["SMETA","BSCI","SLCP","CAP","APSCA","ESG"].map(t=>{ const on=tag===t; return <button key={t} className="press" onClick={()=>setTag(t)} style={{ fontSize:12, fontWeight:700, padding:"7px 13px", borderRadius:18, background:on?"var(--grad)":"var(--surface2)", color:on?"var(--on-brand)":"var(--muted)", border:on?"none":"1px solid var(--border)" }}>{t}</button>; })}</div>
+      <button className="press" onClick={e=>{ripple(e); if(title.trim()) onLaunch(title.trim(),tag);}} disabled={!title.trim()} style={{ width:"100%", padding:"14px", borderRadius:26, background:title.trim()?"var(--grad)":"var(--surface3)", color:title.trim()?"var(--on-brand)":"var(--hint)", fontSize:14.5, fontWeight:700, display:"flex", alignItems:"center", justifyContent:"center", gap:8, boxShadow:title.trim()?"var(--shadow-brand)":"none" }}><Icon name="broadcast" size={19} />Go live</button>
+    </div>
+  </div>;
+}
+function SpacesScreen() {
+  const { state, dispatch }=useStore(); const [room,setRoom]=useState(null); const [host,setHost]=useState(false);
+  const live=state.spaces.filter(s=>s.live), up=state.spaces.filter(s=>!s.live);
+  const launch=(title,tag)=>{ const sp={ id:"s"+Date.now(), live:true, title, host:ME.name, listeners:1, tag, speakers:[{i:ME.initials,c:ME.color,n:"You",host:true,speaking:true}] }; dispatch({type:"ADD_SPACE",space:sp}); setHost(false); setRoom(sp); };
+  return <div className="scr-enter" style={{ position:"relative" }}>
+    <div style={{ padding:"16px 16px 0" }}>
+      <button className="press-soft" onClick={()=>setHost(true)} style={{ width:"100%", display:"flex", alignItems:"center", gap:12, padding:"15px 17px", background:"var(--grad)", backgroundSize:"180% 180%", animation:"gradShift 7s ease infinite", borderRadius:18, marginBottom:22, boxShadow:"var(--shadow-brand)", textAlign:"left" }}>
+        <div style={{ width:42, height:42, borderRadius:12, background:"rgba(0,0,0,0.16)", display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name="broadcast" size={22} style={{color:"var(--on-brand)"}} /></div>
+        <div style={{ flex:1 }}><div style={{fontSize:14.5,fontWeight:700,color:"var(--on-brand)"}}>Start your own Space</div><div style={{fontSize:12,color:"color-mix(in srgb, var(--on-brand) 78%, transparent)"}}>Host a live audit session or Q&A</div></div>
+        <div style={{ width:34, height:34, borderRadius:"50%", background:"rgba(0,0,0,0.16)", display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name="plus" size={20} style={{color:"var(--on-brand)"}} /></div>
+      </button>
+      <SectionLabel icon="point-filled" text=`LIVE NOW · ${live.length}` accent />
+    </div>
+    <div style={{ padding:"0 16px" }}>{live.map((s,i)=><SpaceCard key={s.id} space={s} idx={i} onOpen={setRoom} />)}</div>
+    <div style={{ padding:"8px 16px 0" }}><SectionLabel icon="calendar" text="UPCOMING" />{up.map((s,i)=><SpaceCard key={s.id} space={s} idx={i+live.length} onOpen={setRoom} />)}</div>
+    <div style={{ height:80 }} />
+    {room && <LiveRoom space={room} onClose={()=>setRoom(null)} />}
+    {host && <HostSheet onClose={()=>setHost(false)} onLaunch={launch} />}
+  </div>;
+}
+/* ===================== AI ===================== */
+function TypingDots() {
+  return <span style={{ display:"inline-flex", gap:5, padding:"5px 2px" }}>{[0,1,2].map(i=><span key={i} style={{ width:7, height:7, borderRadius:"50%", background:"var(--brand)", animation:"dotBlink 1.3s infinite", animationDelay:`${i*0.18}s` }} />)}</span>;
+}
+function renderRich(text) {
+  return text.split("\n").map((line,i)=>{ const t=line.trim(); if(!t) return <div key={i} style={{height:7}} />;
+    const bul=/^[-*•]\s+/.test(t); const c=t.replace(/^[-*•]\s+/,"");
+    const parts=c.split(/(\*\*[^*]+\*\*)/g).map((p,k)=> p.startsWith("**")&&p.endsWith("**")?<strong key={k} style={{fontWeight:700}}>{p.slice(2,-2)}</strong>:<span key={k}>{p}</span>);
+    return <div key={i} style={{ display:"flex", gap:8, marginBottom:4, paddingLeft:bul?2:0 }}>{bul&&<span style={{color:"var(--brand)",flexShrink:0}}>•</span>}<span style={{lineHeight:1.6}}>{parts}</span></div>;
+  });
+}
+const AI_SUGGESTIONS=[{t:"Draft a CAP for unauthorized subcontracting",i:"file-text"},{t:"SA8000 vs SMETA — key differences",i:"git-compare"},{t:"Key changes in SMETA 6.1?",i:"sparkles"},{t:"Summarize ISO 45001 clause 6",i:"list-check"}];
+function AIScreen() {
+  const [msgs,setMsgs]=useState([]),[input,setInput]=useState(""),[loading,setLoading]=useState(false);
+  const scrollRef=useRef(null), ripple=useRipple();
+  useEffect(()=>{ (async()=>{ const saved=await dbGet("ai_chat"); if(saved&&saved.length) setMsgs(saved); })(); },[]);
+  useEffect(()=>{ if(scrollRef.current) scrollRef.current.scrollTop=scrollRef.current.scrollHeight; },[msgs,loading]);
+  useEffect(()=>{ if(msgs.length) dbSet("ai_chat",msgs); },[msgs]);
+  const send=useCallback(async(text)=>{ const q=(text||input).trim(); if(!q||loading) return; const h=[...msgs,{role:"user",content:q}]; setMsgs(h); setInput(""); setLoading(true); const r=await askAI(h); setMsgs([...h,{role:"assistant",content:r}]); setLoading(false); },[input,msgs,loading]);
+  const clear=()=>{ setMsgs([]); dbSet("ai_chat",[]); };
+  return <div className="scr-enter" style={{ display:"flex", flexDirection:"column", height:"calc(100vh - 62px - 64px)" }}>
+    <div ref={scrollRef} style={{ flex:1, overflowY:"auto", padding:"18px 16px" }}>
+      {msgs.length===0 && <div className="fade-in" style={{ textAlign:"center", padding:"22px 6px" }}>
+        <div style={{ width:60, height:60, borderRadius:18, background:"var(--grad)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px", boxShadow:"var(--shadow-brand)", animation:"scaleIn 0.5s cubic-bezier(.34,1.56,.64,1)" }}><Icon name="sparkles" size={29} style={{color:"var(--on-brand)"}} /></div>
+        <h2 style={{ fontSize:20, fontWeight:800, marginBottom:6 }}>AI Audit Assistant</h2>
+        <p style={{ fontSize:13.5, color:"var(--muted)", lineHeight:1.6, maxWidth:320, margin:"0 auto 22px" }}>Interpret standards, draft CAPs, run gap analysis, and decode regulations across SMETA, BSCI, SA8000, SLCP, ISO and ESG.</p>
+        <div style={{ display:"flex", flexDirection:"column", gap:9 }}>{AI_SUGGESTIONS.map((s,i)=><button key={i} className="press-soft fade-up" onClick={e=>{ripple(e); send(s.t);}} style={{ textAlign:"left", padding:"13px 15px", borderRadius:14, background:"var(--surface)", border:"1px solid var(--border)", fontSize:13.5, fontWeight:600, display:"flex", alignItems:"center", gap:12, boxShadow:"var(--shadow)", animationDelay:`${i*0.07}s` }}>
+          <div style={{ width:34, height:34, borderRadius:10, background:"var(--brand-soft)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><Icon name={s.i} size={17} style={{color:"var(--brand)"}} /></div>{s.t}<Icon name="arrow-up-right" size={16} style={{color:"var(--hint)",marginLeft:"auto"}} /></button>)}</div>
+      </div>}
+      {msgs.length>0 && <div style={{ textAlign:"center", marginBottom:14 }}><button className="press" onClick={clear} style={{ fontSize:12, color:"var(--hint)", fontWeight:600, padding:"5px 12px", borderRadius:16, background:"var(--surface2)" }}><Icon name="trash" size={13} style={{marginRight:5}} />Clear chat</button></div>}
+      {msgs.map((m,i)=><div key={i} className="fade-up" style={{ display:"flex", gap:10, marginBottom:18, flexDirection:m.role==="user"?"row-reverse":"row" }}>
+        {m.role==="assistant" && <div style={{ width:32, height:32, borderRadius:10, background:"var(--grad)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, boxShadow:"var(--shadow-sm)" }}><Icon name="sparkles" size={17} style={{color:"var(--on-brand)"}} /></div>}
+        <div style={{ maxWidth:"82%", padding:"11px 15px", borderRadius:17, fontSize:14, background:m.role==="user"?"var(--grad)":"var(--surface)", color:m.role==="user"?"var(--on-brand)":"var(--text)", border:m.role==="user"?"none":"1px solid var(--border)", borderTopRightRadius:m.role==="user"?5:17, borderTopLeftRadius:m.role==="assistant"?5:17, boxShadow:m.role==="assistant"?"var(--shadow)":"var(--shadow-brand)" }}>{m.role==="assistant"?renderRich(m.content):m.content}</div>
+      </div>)}
+      {loading && <div className="fade-in" style={{ display:"flex", gap:10, marginBottom:18 }}>
+        <div style={{ width:32, height:32, borderRadius:10, background:"var(--grad)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><Icon name="sparkles" size={17} style={{color:"var(--on-brand)"}} /></div>
+        <div style={{ padding:"11px 15px", borderRadius:17, borderTopLeftRadius:5, background:"var(--surface)", border:"1px solid var(--border)" }}><TypingDots /></div>
+      </div>}
+    </div>
+    <div style={{ padding:"12px 16px", borderTop:"1px solid var(--border)", background:"var(--surface)" }}>
+      <div style={{ display:"flex", alignItems:"flex-end", gap:9 }}>
+        <textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault(); send();} }} placeholder="Ask about a standard, CAP, or regulation…" rows={1} style={{ flex:1, resize:"none", padding:"12px 16px", borderRadius:24, border:"1px solid var(--border2)", background:"var(--surface2)", color:"var(--text)", fontSize:14, lineHeight:1.4, maxHeight:100, outline:"none" }} />
+        <button className="press" onClick={()=>send()} disabled={!input.trim()||loading} aria-label="Send" style={{ width:46, height:46, borderRadius:"50%", flexShrink:0, background:input.trim()&&!loading?"var(--grad)":"var(--surface3)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:input.trim()&&!loading?"var(--shadow-brand)":"none" }}>{loading?<Icon name="loader-2" size={20} style={{color:"var(--hint)",animation:"spin 0.8s linear infinite"}} />:<Icon name="arrow-up" size={22} style={{color:input.trim()?"var(--on-brand)":"var(--hint)"}} />}</button>
+      </div>
+      <div style={{ fontSize:10.5, color:"var(--hint)", textAlign:"center", marginTop:7 }}>Tries the live assistant, falls back to built-in knowledge offline.</div>
+    </div>
+  </div>;
+}
+/* ===================== EXPLORE ===================== */
+function PeopleList({onBack}) {
+  const { state, dispatch }=useStore(); const toast=useToast(); const ripple=useRipple();
+  return <div className="scr-enter" style={{ padding:"16px" }}>
+    <button className="press" onClick={onBack} style={{ display:"flex", alignItems:"center", gap:6, color:"var(--muted)", fontSize:13.5, fontWeight:600, marginBottom:16 }}><Icon name="chevron-left" size={18} />Back</button>
+    {state.people.map((u,i)=><div key={u.id} className="fade-up" style={{ display:"flex", alignItems:"center", gap:12, padding:"13px 14px", marginBottom:10, background:"var(--surface)", borderRadius:14, border:"1px solid var(--border)", boxShadow:"var(--shadow-sm)", animationDelay:`${i*0.05}s` }}>
+      <Avatar initials={u.initials} color={u.color} size={46} ring={u.verified} />
+      <div style={{ flex:1, minWidth:0 }}><div style={{ display:"flex", alignItems:"center", fontSize:14, fontWeight:700 }}>{u.name}{u.verified && <Verified />}</div><div style={{ fontSize:12, color:"var(--muted)" }}>{u.role} · {u.org}</div></div>
+      <button className="press" onClick={e=>{ripple(e); if(!u.connected){dispatch({type:"CONNECT",id:u.id}); toast(`Connected with ${u.name.split(" ")[0]} \u2014 +8 XP`,"user-check");}}} style={{ fontSize:12.5, fontWeight:700, padding:"8px 16px", borderRadius:20, minHeight:38, background:u.connected?"var(--surface2)":"var(--grad)", color:u.connected?"var(--muted)":"var(--on-brand)", border:u.connected?"1px solid var(--border)":"none", boxShadow:u.connected?"none":"var(--shadow-brand)", display:"flex", alignItems:"center", gap:6 }}>{u.connected?<><Icon name="check" size={14} />Connected</>:<><Icon name="user-plus" size={14} />Connect</>}</button>
+    </div>)}
+  </div>;
+}
+function JobsList({onBack}) {
+  const { state, dispatch }=useStore(); const toast=useToast(); const ripple=useRipple();
+  return <div className="scr-enter" style={{ padding:"16px" }}>
+    <button className="press" onClick={onBack} style={{ display:"flex", alignItems:"center", gap:6, color:"var(--muted)", fontSize:13.5, fontWeight:600, marginBottom:16 }}><Icon name="chevron-left" size={18} />Back</button>
+    <SectionLabel icon="briefcase" text=`OPEN ROLES \u00b7 ${(state.jobs||[]).length}` />
+    {(state.jobs||[]).map((j,i)=><div key={j.id} className="fade-up" style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:16, padding:"15px 16px", marginBottom:11, boxShadow:"var(--shadow-sm)", animationDelay:`${i*0.05}s` }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:7 }}><Tag label={j.tag} color="blue" /><span style={{ fontSize:11.5, color:"var(--hint)", fontFamily:"var(--mono)" }}>{j.pay}</span></div>
+      <div style={{ fontSize:15, fontWeight:800 }}>{j.role}</div>
+      <div style={{ fontSize:12.5, color:"var(--muted)", marginTop:2 }}>{j.org} \u00b7 {j.loc}</div>
+      <button className="press" onClick={e=>{ripple(e); if(!j.applied){ buzz(10); dispatch({type:"APPLY_JOB",id:j.id}); toast("Application sent \u2014 +15 XP","circle-check"); }}} style={{ marginTop:12, display:"inline-flex", alignItems:"center", gap:7, padding:"10px 18px", borderRadius:22, minHeight:42, fontSize:13, fontWeight:700, background:j.applied?"var(--surface2)":"var(--grad)", color:j.applied?"var(--muted)":"var(--on-brand)", border:j.applied?"1px solid var(--border)":"none", boxShadow:j.applied?"none":"var(--shadow-brand)" }}><Icon name={j.applied?"check":"send"} size={15} />{j.applied?"Applied":"Apply now"}</button>
+    </div>)}
+    <div style={{ height:80 }} />
+  </div>;
+}
+function ExploreScreen() {
+  const ripple=useRipple(), toast=useToast(); const [view,setView]=useState(null);
+  const { state }=useStore();
+  if(view==="people") return <PeopleList onBack={()=>setView(null)} />;
+  if(view==="jobs") return <JobsList onBack={()=>setView(null)} />;
+  const trends=[["#SMETA","2.4k posts this week"],["#CSDDD","1.9k posts this week"],["#LivingWage","1.1k posts this week"],["#SLCP","864 posts this week"],["#GradeA","612 posts this week"]];
+  const tiles=[{icon:"users-group",t:"Find Auditors",s:"Connect with verified pros",go:"people"},{icon:"briefcase",t:"Job Marketplace",s:`${(state.jobs||[]).filter(j=>!j.applied).length} open audit roles`,go:"jobs"},{icon:"book-2",t:"Knowledge Center",s:"Standards & checklists"},{icon:"user-search",t:"Consultant Directory",s:"1.4k verified experts"},{icon:"calendar-stats",t:"Audit Scheduling",s:"Book & track audits"},{icon:"chart-arcs",t:"Analytics",s:"ESG & CAP trends"}];
+  return <div className="scr-enter" style={{ padding:"16px" }}>
+    <div className="press-soft" onClick={e=>{ripple(e); toast("Search across the network","search");}} style={{ display:"flex", alignItems:"center", gap:10, padding:"13px 16px", background:"var(--surface)", borderRadius:14, border:"1px solid var(--border)", marginBottom:20, boxShadow:"var(--shadow-sm)" }}><Icon name="search" size={19} style={{color:"var(--hint)"}} /><span style={{fontSize:14,color:"var(--hint)"}}>Search standards, people, jobs\u2026</span></div>
+    <SectionLabel icon="trending-up" text="TRENDING IN COMPLIANCE" />
+    <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:16, marginBottom:20, boxShadow:"var(--shadow-sm)", overflow:"hidden" }}>
+      {trends.map(([t,s],i)=><button key={t} className="press" onClick={e=>{ripple(e); toast(`Opening ${t}`,"trending-up");}} style={{ width:"100%", display:"flex", alignItems:"center", gap:12, padding:"12px 15px", textAlign:"left", borderBottom:i<trends.length-1?"1px solid var(--border)":"none" }}>
+        <span style={{ fontFamily:"var(--mono)", fontSize:12, fontWeight:700, color:"var(--hint)", width:18 }}>{i+1}</span>
+        <div style={{ flex:1 }}><div style={{ fontSize:14, fontWeight:800, color:"var(--brand-hi)" }}>{t}</div><div style={{ fontSize:11.5, color:"var(--hint)" }}>{s}</div></div>
+        <Icon name="chevron-right" size={16} style={{color:"var(--hint)"}} />
+      </button>)}
+    </div>
+    <SectionLabel icon="layout-grid" text="EXPLORE" />
+    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>{tiles.map((tl,i)=><button key={i} className="press-soft fade-up" onClick={e=>{ripple(e); tl.go?setView(tl.go):toast(`${tl.t} \u2014 coming in v2`,"sparkles");}} style={{ textAlign:"left", padding:"16px", background:"var(--surface)", borderRadius:16, border:"1px solid var(--border)", boxShadow:"var(--shadow-sm)", animationDelay:`${i*0.05}s` }}>
+      <div style={{ width:44, height:44, borderRadius:13, background:"var(--brand-soft)", display:"flex", alignItems:"center", justifyContent:"center", marginBottom:12 }}><Icon name={tl.icon} size={23} style={{color:"var(--brand-hi)"}} /></div>
+      <div style={{ fontSize:14, fontWeight:700 }}>{tl.t}</div><div style={{ fontSize:11.5, color:"var(--hint)", marginTop:3 }}>{tl.s}</div>
+    </button>)}</div>
+    <div style={{ height:80 }} />
+  </div>;
+}
+/* ===================== PROFILE ===================== */
+function StatCell({label,val}) {
+  const n=useCountUp(val); const fmt=val>=1000?(n/1000).toFixed(1)+"k":n;
+  return <div style={{ flex:1, background:"var(--surface2)", borderRadius:14, padding:"13px 10px", textAlign:"center" }}><div style={{fontSize:18,fontWeight:800,fontFamily:"var(--mono)"}}>{fmt}</div><div style={{fontSize:10.5,color:"var(--muted)",marginTop:2}}>{label}</div></div>;
+}
+function ProfileScreen() {
+  const { state }=useStore(); const toast=useToast(), ripple=useRipple();
+  const myPosts=state.posts.filter(p=>p.authorId==="me");
+  const saved=state.posts.filter(p=>p.saved);
+  const [tab,setTab]=useState("posts");
+  const creds=[{icon:"rosette-discount-check-filled",label:"APSCA Lead Auditor",sub:"Verified · ID CSCA-04821",color:"green"},{icon:"certificate",label:"SA8000 Advanced Auditor",sub:"SAI · 2024",color:"blue"},{icon:"world",label:"SMETA · BSCI · WRAP",sub:"Active competencies",color:"amber"}];
+  return <div className="scr-enter">
+    <div style={{ height:96, background:"var(--grad)", backgroundSize:"200% 200%", animation:"gradShift 9s ease infinite" }} />
+    <div style={{ padding:"0 18px" }}>
+      <div style={{ marginTop:-36, marginBottom:12 }}><div style={{ border:"4px solid var(--bg)", borderRadius:"50%", width:"fit-content", boxShadow:"var(--shadow)" }}><Avatar initials={ME.initials} color={ME.color} size={74} /></div></div>
+      <div style={{ display:"flex", alignItems:"center", gap:5 }}><h2 style={{fontSize:22,fontWeight:700,fontFamily:"var(--display)"}}>{ME.name}</h2><Verified /></div>
+      <div style={{ fontSize:13.5, color:"var(--muted)", marginTop:3 }}>{ME.role} · {ME.org}</div>
+      <div style={{ display:"flex", gap:10, marginTop:16 }}>
+        <button className="press" onClick={e=>{ripple(e); toast("Profile editor — v2","edit");}} style={{ flex:1, padding:"11px", borderRadius:24, background:"var(--grad)", color:"var(--on-brand)", fontSize:13.5, fontWeight:700, minHeight:46, boxShadow:"var(--shadow-brand)", display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}><Icon name="edit" size={17} />Edit profile</button>
+        <button className="press" onClick={e=>{ripple(e); toast("Profile link copied","link");}} style={{ width:46, padding:"11px", borderRadius:24, background:"var(--surface)", border:"1px solid var(--border2)", minHeight:46, display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name="share-3" size={18} /></button>
+      </div>
+      <div style={{ display:"flex", gap:10, margin:"20px 0" }}><StatCell label="Connections" val={state.profile.connections} /><StatCell label="Audits logged" val={state.profile.audits} /><StatCell label="CAPs closed" val={state.profile.caps} /></div>
+      <SectionLabel icon="trophy" text="LEVEL & BADGES" />
+      <div className="fade-up" style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:16, padding:"15px 16px", marginBottom:14, boxShadow:"var(--shadow-sm)" }}>
+        {(()=>{ const xp=state.xp||0, li=levelOf(xp), lv=LEVELS[li], nx=LEVELS[li+1];
+          const pct=nx?Math.min(100,Math.round((xp-lv.min)/(nx.min-lv.min)*100)):100;
+          return <React.Fragment>
+            <div style={{ display:"flex", alignItems:"center", gap:11 }}>
+              <div style={{ width:44, height:44, borderRadius:13, background:"var(--grad)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"var(--shadow-brand)" }}><Icon name={lv.icon} size={22} style={{color:"var(--on-brand)"}} /></div>
+              <div style={{ flex:1 }}><div style={{ fontSize:14.5, fontWeight:800 }}>{lv.name}</div><div style={{ fontSize:11.5, color:"var(--hint)" }}>{nx?`${nx.min-xp} XP to ${nx.name}`:"Top level reached"}</div></div>
+              <span style={{ fontFamily:"var(--mono)", fontSize:13, fontWeight:800, color:"var(--brand-hi)" }}>{xp} XP</span>
+            </div>
+            <div style={{ height:8, borderRadius:8, background:"var(--surface3)", overflow:"hidden", margin:"13px 0 16px" }}><div style={{ height:"100%", width:`${pct}%`, background:"var(--grad)", borderRadius:8, transition:"width 0.7s cubic-bezier(.22,1,.36,1)" }} /></div>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:10 }}>
+              {BADGES.map(b=>{ const got=(state.badges||[]).includes(b.id);
+                return <div key={b.id} style={{ textAlign:"center", opacity:got?1:0.32 }}>
+                  <div style={{ width:44, height:44, borderRadius:14, margin:"0 auto 5px", background:got?"var(--brand-soft)":"var(--surface2)", border:`1px solid ${got?"var(--border2)":"var(--border)"}`, display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name={got?b.icon:"lock"} size={19} style={{color:got?"var(--brand-hi)":"var(--hint)"}} /></div>
+                  <div style={{ fontSize:9.5, fontWeight:700, color:got?"var(--text)":"var(--hint)", lineHeight:1.2 }}>{b.name}</div>
+                </div>; })}
+            </div>
+          </React.Fragment>; })()}
+      </div>
+      <SectionLabel icon="shield-check" text="VERIFIED CREDENTIALS" />
+      {creds.map((c,i)=>{ const p=PALETTE[c.color]; return <div key={i} className="fade-up" style={{ display:"flex", alignItems:"center", gap:13, padding:"13px 14px", marginBottom:9, background:"var(--surface)", borderRadius:14, border:"1px solid var(--border)", boxShadow:"var(--shadow-sm)", animationDelay:`${i*0.06}s` }}>
+        <div style={{ width:42, height:42, borderRadius:12, background:"var(--brand-soft)", display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name={c.icon} size={21} style={{color:"var(--brand-hi)"}} /></div>
+        <div style={{ flex:1 }}><div style={{fontSize:13.5,fontWeight:700}}>{c.label}</div><div style={{fontSize:11.5,color:"var(--hint)"}}>{c.sub}</div></div>
+        <Icon name="chevron-right" size={18} style={{color:"var(--hint)"}} />
+      </div>; })}
+      <div style={{ display:"flex", gap:8, margin:"18px 0 12px", borderBottom:"1px solid var(--border)" }}>
+        {[["posts",`My posts (${myPosts.length})`],["saved",`Saved (${saved.length})`]].map(([k,lb])=><button key={k} className="press" onClick={()=>setTab(k)} style={{ padding:"9px 4px", fontSize:13, fontWeight:700, color:tab===k?"var(--brand)":"var(--hint)", borderBottom:tab===k?"2px solid var(--brand)":"2px solid transparent", marginBottom:-1 }}>{lb}</button>)}
+      </div>
+      <div style={{ marginBottom:70 }}>
+        {(tab==="posts"?myPosts:saved).length===0 && <div style={{ textAlign:"center", color:"var(--hint)", fontSize:13, padding:"30px 0" }}>{tab==="posts"?"You haven't posted yet. Tap the pencil on the Feed.":"Nothing saved yet."}</div>}
+        {(tab==="posts"?myPosts:saved).map(p=><div key={p.id} className="fade-up" style={{ padding:"13px 14px", marginBottom:9, background:"var(--surface)", borderRadius:14, border:"1px solid var(--border)", boxShadow:"var(--shadow-sm)" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:7 }}><Tag label={p.tag} color={p.tagColor} /><span style={{ fontSize:11.5, color:"var(--hint)" }}>· {timeAgo(p.time)}</span></div>
+          <div style={{ fontSize:13.5, lineHeight:1.5 }}>{(p.poll?p.poll.question:p.body).slice(0,140)}{(p.poll?p.poll.question:p.body).length>140?"…":""}</div>
+          <div style={{ display:"flex", gap:16, marginTop:9, fontSize:12, color:"var(--hint)", fontFamily:"var(--mono)" }}><span><Icon name="heart" size={13} style={{marginRight:4}} />{p.likes}</span><span><Icon name="message-circle" size={13} style={{marginRight:4}} />{p.comments.length}</span></div>
+        </div>)}
+      </div>
+    </div>
+  </div>;
+}
+/* ===================== GAMIFICATION + NOTIFICATIONS UI ===================== */
+function XPPill() {
+  const store=useStore(); if(!store) return null;
+  const xp=store.state.xp||0;
+  return <span key={xp} style={{ display:"flex", alignItems:"center", gap:4, background:"var(--brand-soft)", color:"var(--brand-hi)", padding:"3px 9px", borderRadius:14, fontSize:11, fontWeight:800, fontFamily:"var(--mono)", animation:"navPop 0.35s cubic-bezier(.34,1.56,.64,1)" }}><Icon name="bolt" size={12} />{xp} XP</span>;
+}
+function NotifSheet({onClose}) {
+  const { state }=useStore();
+  const notifs=state.notifs||[];
+  return <div style={{ position:"fixed", inset:0, zIndex:300, background:"rgba(0,0,0,0.4)", animation:"overlayIn 0.25s", display:"flex", flexDirection:"column", justifyContent:"flex-end" }} onClick={onClose}>
+    <div onClick={e=>e.stopPropagation()} style={{ background:"var(--bg)", borderRadius:"22px 22px 0 0", maxHeight:"78vh", display:"flex", flexDirection:"column", animation:"slideUp 0.35s cubic-bezier(.22,1,.36,1)", maxWidth:480, margin:"0 auto", width:"100%" }}>
+      <div style={{ padding:"14px 18px", borderBottom:"1px solid var(--border)", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+        <span style={{ fontSize:15, fontWeight:800 }}>Notifications</span>
+        <button className="press" onClick={onClose} aria-label="Close" style={{ width:34, height:34, borderRadius:"50%", background:"var(--surface2)", display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name="x" size={18} /></button>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"8px 16px 22px" }}>
+        {notifs.length===0 && <div style={{ textAlign:"center", color:"var(--hint)", fontSize:13, padding:"34px 0" }}>You're all caught up.</div>}
+        {notifs.map((n,i)=><div key={n.id} className="fade-up" style={{ display:"flex", gap:12, alignItems:"flex-start", padding:"12px 2px", borderBottom:"1px solid var(--border)", animationDelay:`${Math.min(i,6)*0.04}s`, opacity:n.read?0.6:1 }}>
+          <div style={{ width:38, height:38, borderRadius:12, background:"var(--brand-soft)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><Icon name={n.icon} size={18} style={{color:"var(--brand-hi)"}} /></div>
+          <div style={{ flex:1, fontSize:13.5, lineHeight:1.5 }}>{n.text}<div style={{ fontSize:11, color:"var(--hint)", marginTop:3, fontFamily:"var(--mono)" }}>{timeAgo(n.time)}</div></div>
+          {!n.read && <span style={{ width:8, height:8, borderRadius:"50%", background:"var(--accent)", marginTop:6, flexShrink:0 }} />}
+        </div>)}
+      </div>
+    </div>
+  </div>;
+}
+function LevelUpModal({level,onClose}) {
+  const next=LEVELS[LEVELS.indexOf(level)+1];
+  return <div style={{ position:"fixed", inset:0, zIndex:400, background:"rgba(0,0,0,0.55)", animation:"overlayIn 0.25s", display:"flex", alignItems:"center", justifyContent:"center", padding:24 }} onClick={onClose}>
+    <div onClick={e=>e.stopPropagation()} style={{ background:"var(--bg)", border:"1px solid var(--border2)", borderRadius:24, padding:"30px 26px", maxWidth:330, width:"100%", textAlign:"center", animation:"scaleIn 0.45s cubic-bezier(.34,1.56,.64,1)", boxShadow:"var(--shadow-lg)" }}>
+      <div style={{ width:78, height:78, borderRadius:24, background:"var(--grad)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px", boxShadow:"var(--shadow-brand)", animation:"fabGlow 2.4s ease-in-out infinite" }}><Icon name={level.icon} size={38} style={{color:"var(--on-brand)"}} /></div>
+      <div style={{ fontSize:11, fontWeight:800, letterSpacing:"0.18em", color:"var(--brand-hi)", textTransform:"uppercase" }}>Level up</div>
+      <div className="shine-text" style={{ fontFamily:"var(--display)", fontSize:26, fontWeight:700, margin:"6px 0 8px" }}>{level.name}</div>
+      <div style={{ fontSize:13, color:"var(--muted)", lineHeight:1.55 }}>{next?`Next stop: ${next.name} at ${next.min} XP. Keep posting, connecting and hosting.`:"You've reached the top of the network."}</div>
+      <button className="press" onClick={onClose} style={{ marginTop:20, width:"100%", padding:"13px", borderRadius:26, background:"var(--grad)", color:"var(--on-brand)", fontSize:14, fontWeight:800, boxShadow:"var(--shadow-brand)" }}>Keep going</button>
+    </div>
+  </div>;
+}
+/* ===================== NAV + APP ===================== */
+const NAV=[{id:"feed",icon:"home",label:"Feed"},{id:"explore",icon:"compass",label:"Explore"},{id:"spaces",icon:"broadcast",label:"Spaces"},{id:"ai",icon:"sparkles",label:"AI"},{id:"profile",icon:"user-circle",label:"Profile"}];
+function BottomNav({active,onChange}) {
+  const ripple=useRipple();
+  return <nav style={{ display:"flex", borderTop:"1px solid var(--border)", background:"var(--glass)", backdropFilter:"blur(16px)", position:"sticky", bottom:0, zIndex:50, paddingBottom:"env(safe-area-inset-bottom)" }}>
+    {NAV.map(n=>{ const on=active===n.id; return <button key={n.id} className="press" onClick={e=>{ripple(e); buzz(6); onChange(n.id);}} aria-label={n.label} style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", gap:3, padding:"9px 4px 11px", color:on?"var(--brand)":"var(--hint)", minHeight:58, position:"relative" }}>
+      {on && <span style={{ position:"absolute", top:0, width:30, height:3, borderRadius:"0 0 3px 3px", background:"var(--grad)" }} />}
+      {n.id==="ai" && on ? <div style={{ width:30, height:30, borderRadius:10, background:"var(--grad)", display:"flex", alignItems:"center", justifyContent:"center", marginTop:-2, boxShadow:"var(--shadow-brand)" }}><Icon name="sparkles" size={18} style={{color:"var(--on-brand)"}} /></div> : <div style={{ position:"relative", animation:on?"navPop 0.35s cubic-bezier(.34,1.56,.64,1)":"none" }}><Icon name={on && n.id!=="ai"?n.icon+"-filled":n.icon} size={n.id==="spaces"?23:22} />{n.id==="spaces" && <span style={{ position:"absolute", top:-3, right:-5, width:8, height:8, borderRadius:"50%", background:"var(--accent)", border:"1.5px solid var(--surface)" }} />}</div>}
+      <span style={{ fontSize:10, fontWeight:on?700:500 }}>{n.label}</span>
+    </button>; })}
+  </nav>;
+}
+function App() {
+  const [state,dispatch]=useReducer(reducer,initialState);
+  const [tab,setTab]=useState("feed"),[theme,setTheme]=useState("gold"),[compose,setCompose]=useState(null);
+  const [splash,setSplash]=useState(true),[splashOut,setSplashOut]=useState(false),[streak,setStreak]=useState(0);
+  const [notifOpen,setNotifOpen]=useState(false),[levelUp,setLevelUp]=useState(null);
+  const lvRef=useRef(null), postsRef=useRef(null);
+  useEffect(()=>{ const a=setTimeout(()=>setSplashOut(true),1250), b=setTimeout(()=>setSplash(false),1800); return ()=>{clearTimeout(a);clearTimeout(b);}; },[]);
+  useEffect(()=>{ (async()=>{ try{ const s=(await dbGet("streak"))||{count:0,last:""}; const today=new Date().toDateString();
+    if(s.last!==today){ const yest=new Date(Date.now()-864e5).toDateString(); const count=s.last===yest?(s.count||0)+1:1; await dbSet("streak",{count,last:today}); setStreak(count); }
+    else setStreak(s.count||1); }catch(e){} })(); },[]);
+  useEffect(()=>{ (async()=>{ const saved=await dbGet("state"); const th=await dbGet("theme"); if(th==="gold"||th==="lavender") setTheme(th);
+    if(saved && saved.posts) dispatch({type:"HYDRATE",payload:saved}); else dispatch({type:"MARK_LOADED"}); })(); },[]);
+  useEffect(()=>{ if(!LIVE || !state.loaded) return;
+    let stop=false;
+    const sync=async()=>{ const remote=await feedFetch(); if(stop||!remote) return;
+      dispatch({type:"MERGE_REMOTE",posts:remote.map(remoteToPost)}); };
+    sync(); const t=setInterval(()=>{ if(!document.hidden) sync(); }, 15000);
+    return ()=>{ stop=true; clearInterval(t); }; },[state.loaded]);
+  useEffect(()=>{ if(state.loaded){ const {loaded,...rest}=state; dbSet("state",rest); } },[state]);
+  useEffect(()=>{ document.body.setAttribute("data-theme",theme); dbSet("theme",theme); },[theme]);
+  useEffect(()=>{ if(!state.loaded) return; const lv=levelOf(state.xp||0);
+    if(lvRef.current!=null && lv>lvRef.current){ buzz(20); setLevelUp(LEVELS[lv]); }
+    lvRef.current=lv; },[state.xp,state.loaded]);
+  useEffect(()=>{ if(!state.loaded) return; const st=state.stats||{};
+    BADGES.forEach(b=>{ if(!(state.badges||[]).includes(b.id) && b.test(st,streak)) dispatch({type:"ADD_BADGE",id:b.id}); }); },[state.stats,streak,state.loaded]);
+  useEffect(()=>{ if(!state.loaded || LIVE) return; const n=(state.stats||{}).posts||0;
+    if(postsRef.current!=null && n>postsRef.current){ const likes=3+Math.floor(Math.random()*7);
+      const texts=["Strong point \u2014 seeing the same pattern in my audits.","Saving this. Exactly the gap we keep flagging.","Well put. The management-systems pillar is where it breaks first."];
+      setTimeout(()=>dispatch({type:"SIM_ENGAGE",likes,text:texts[Math.floor(Math.random()*texts.length)]}),7000+Math.random()*5000); }
+    postsRef.current=n; },[state.stats,state.loaded]);
+  const titles={feed:"Ryuk",explore:"Explore",spaces:"Spaces",ai:"AI Assistant",profile:"Profile"};
+  const subs={spaces:"Live audio for compliance pros",ai:"Tries live, works offline too",explore:"Trending, people, jobs & knowledge"};
+  const unread=(state.notifs||[]).some(n=>!n.read);
+  if(!state.loaded) return <Splash out={false} />;
+  return <StoreCtx.Provider value={{state,dispatch}}><ToastHost>
+    <div style={{ maxWidth:480, margin:"0 auto", minHeight:"100vh", display:"flex", flexDirection:"column", background:"var(--bg)", position:"relative" }}>
+      <TopBar title={titles[tab]} subtitle={subs[tab]} theme={theme} streak={streak} unread={unread} onBell={()=>setNotifOpen(true)} onToggle={()=>{buzz(8); setTheme(theme==="gold"?"lavender":"gold");}} />
+      <main style={{ flex:1 }} key={tab}>
+        {tab==="feed" && <FeedScreen onCompose={(opts)=>setCompose(opts||{open:1})} />}
+        {tab==="explore" && <ExploreScreen />}
+        {tab==="spaces" && <SpacesScreen />}
+        {tab==="ai" && <AIScreen />}
+        {tab==="profile" && <ProfileScreen />}
+      </main>
+      <BottomNav active={tab} onChange={setTab} />
+      {compose && <Composer onClose={()=>setCompose(null)} quote={compose.quote} />}
+      {notifOpen && <NotifSheet onClose={()=>{setNotifOpen(false); dispatch({type:"READ_NOTIFS"});}} />}
+      {levelUp && <LevelUpModal level={levelUp} onClose={()=>setLevelUp(null)} />}
+      {splash && <Splash out={splashOut} />}
+    </div>
+  </ToastHost></StoreCtx.Provider>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
