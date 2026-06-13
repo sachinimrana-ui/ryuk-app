@@ -150,7 +150,7 @@ function sparkBurst(el){ for(let i=0;i<8;i++){ const s=document.createElement("s
   const a=(Math.PI*2*i)/8+Math.random()*0.6, d=17+Math.random()*15;
   s.style.setProperty("--tx",Math.cos(a)*d+"px"); s.style.setProperty("--ty",Math.sin(a)*d+"px");
   el.appendChild(s); setTimeout(()=>s.remove(),650); } }
-const Icon=({name,size=20,style={},className=""})=><i className=`ti ti-${name} ${className}` style={{fontSize:size,lineHeight:1,...style}} aria-hidden="true" />;
+const Icon=({name,size=20,style={},className=""})=><i className={`ti ti-${name} ${className}`} style={{fontSize:size,lineHeight:1,...style}} aria-hidden="true" />;
 const PALETTE={
   green:{bg:"#E4F6EF",fg:"#0E7C5C",dbg:"rgba(20,168,120,0.20)",dfg:"#34D399"},
   blue:{bg:"#E6F1FB",fg:"#185FA5",dbg:"rgba(55,138,221,0.20)",dfg:"#60A5FA"},
@@ -178,7 +178,7 @@ function ToastHost({children}) {
   const show=useCallback((msg,icon="check")=>{ setToast({msg,icon,id:Date.now()}); setTimeout(()=>setToast(null),2000); },[]);
   return (<ToastCtx.Provider value={show}>{children}
     {toast && <div key={toast.id} style={{ position:"fixed", bottom:88, left:"50%", zIndex:999, background:"var(--text)", color:"var(--bg)", padding:"11px 18px", borderRadius:30, fontSize:13.5, fontWeight:600, display:"flex", alignItems:"center", gap:9, boxShadow:"var(--shadow-lg)", animation:"toastIn 0.3s cubic-bezier(.22,1,.36,1)", maxWidth:"85%" }}>
-      <i className=`ti ti-${toast.icon}` style={{ fontSize:17, color:"var(--brand-hi)" }} />{toast.msg}</div>}
+      <i className={`ti ti-${toast.icon}`} style={{ fontSize:17, color:"var(--brand-hi)" }} />{toast.msg}</div>}
   </ToastCtx.Provider>);
 }
 const useToast=()=>useContext(ToastCtx);
@@ -540,7 +540,7 @@ function Composer({onClose,quote}) {
             {quote && <QuoteCard q={{...quote,body:quote.body||(quote.poll?quote.poll.question:"")}} />}
             {mode==="poll" && <div style={{ display:"flex", flexDirection:"column", gap:8, margin:"2px 0 6px" }}>
               {pollOpts.map((o,i)=><div key={i} style={{ display:"flex", gap:8, alignItems:"center" }}>
-                <input value={o} onChange={e=>setPollOpts(pollOpts.map((x,k)=>k===i?e.target.value:x))} placeholder=`Option ${i+1}` style={{ flex:1, padding:"10px 13px", borderRadius:10, border:"1px solid var(--border2)", background:"var(--surface)", color:"var(--text)", fontSize:13.5, outline:"none" }} />
+                <input value={o} onChange={e=>setPollOpts(pollOpts.map((x,k)=>k===i?e.target.value:x))} placeholder={`Option ${i+1}`} style={{ flex:1, padding:"10px 13px", borderRadius:10, border:"1px solid var(--border2)", background:"var(--surface)", color:"var(--text)", fontSize:13.5, outline:"none" }} />
                 {pollOpts.length>2 && <button className="press" onClick={()=>setPollOpts(pollOpts.filter((_,k)=>k!==i))} aria-label="Remove option" style={{ color:"var(--hint)" }}><Icon name="x" size={18} /></button>}
               </div>)}
               {pollOpts.length<4 && <button className="press" onClick={()=>setPollOpts([...pollOpts,""])} style={{ display:"flex", alignItems:"center", gap:6, color:"var(--brand)", fontSize:13, fontWeight:600, padding:"6px 0" }}><Icon name="plus" size={16} />Add option</button>}
@@ -717,7 +717,7 @@ function SpacesScreen() {
         <div style={{ flex:1 }}><div style={{fontSize:14.5,fontWeight:700,color:"var(--on-brand)"}}>Start your own Space</div><div style={{fontSize:12,color:"color-mix(in srgb, var(--on-brand) 78%, transparent)"}}>Host a live audit session or Q&A</div></div>
         <div style={{ width:34, height:34, borderRadius:"50%", background:"rgba(0,0,0,0.16)", display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name="plus" size={20} style={{color:"var(--on-brand)"}} /></div>
       </button>
-      <SectionLabel icon="point-filled" text=`LIVE NOW · ${live.length}` accent />
+      <SectionLabel icon="point-filled" text={`LIVE NOW · ${live.length}`} accent />
     </div>
     <div style={{ padding:"0 16px" }}>{live.map((s,i)=><SpaceCard key={s.id} space={s} idx={i} onOpen={setRoom} />)}</div>
     <div style={{ padding:"8px 16px 0" }}><SectionLabel icon="calendar" text="UPCOMING" />{up.map((s,i)=><SpaceCard key={s.id} space={s} idx={i+live.length} onOpen={setRoom} />)}</div>
@@ -790,7 +790,7 @@ function JobsList({onBack}) {
   const { state, dispatch }=useStore(); const toast=useToast(); const ripple=useRipple();
   return <div className="scr-enter" style={{ padding:"16px" }}>
     <button className="press" onClick={onBack} style={{ display:"flex", alignItems:"center", gap:6, color:"var(--muted)", fontSize:13.5, fontWeight:600, marginBottom:16 }}><Icon name="chevron-left" size={18} />Back</button>
-    <SectionLabel icon="briefcase" text=`OPEN ROLES \u00b7 ${(state.jobs||[]).length}` />
+    <SectionLabel icon="briefcase" text={`OPEN ROLES \u00b7 ${(state.jobs||[]).length}`} />
     {(state.jobs||[]).map((j,i)=><div key={j.id} className="fade-up" style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:16, padding:"15px 16px", marginBottom:11, boxShadow:"var(--shadow-sm)", animationDelay:`${i*0.05}s` }}>
       <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:7 }}><Tag label={j.tag} color="blue" /><span style={{ fontSize:11.5, color:"var(--hint)", fontFamily:"var(--mono)" }}>{j.pay}</span></div>
       <div style={{ fontSize:15, fontWeight:800 }}>{j.role}</div>
